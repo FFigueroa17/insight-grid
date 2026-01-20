@@ -4,35 +4,38 @@ import { FileSpreadsheet, TriangleAlert, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 
-export const FileUploader = () => {
+type FileUploaderProps = {
+  file: File | null;
+  onFileChange: (file: File | null) => void;
+};
+
+export const FileUploader = ({ file, onFileChange }: FileUploaderProps) => {
   const [error, setError] = useState<string | null>(null);
 
-  const {
-    getRootProps,
-    getInputProps,
-    isDragActive,
-    isDragReject,
-    acceptedFiles,
-  } = useDropzone({
-    accept: {
-      'text/csv': ['.csv'],
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
-        '.xlsx',
-      ],
-    },
-    multiple: false,
-    maxSize: 10 * 1024 * 1024, // 10MB
-    maxFiles: 1,
-    onDrop: (_acceptedFiles, fileRejections) => {
-      if (fileRejections.length > 0) {
-        setError(getFileUploadErrorMessage(fileRejections[0]));
-      } else {
-        setError(null);
-      }
-    },
-  });
+  const { getRootProps, getInputProps, isDragActive, isDragReject } =
+    useDropzone({
+      accept: {
+        'text/csv': ['.csv'],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
+          '.xlsx',
+        ],
+      },
+      multiple: false,
+      maxSize: 10 * 1024 * 1024, // 10MB
+      maxFiles: 1,
+      noClick: Boolean(file),
+      onDrop: (acceptedFiles, fileRejections) => {
+        if (fileRejections.length > 0) {
+          setError(getFileUploadErrorMessage(fileRejections[0]));
+          onFileChange(null);
+        } else {
+          setError(null);
+          onFileChange(acceptedFiles[0] ?? null);
+        }
+      },
+    });
 
-  const selectedFile = acceptedFiles[0];
+  const selectedFile = file;
 
   return (
     <div
@@ -64,7 +67,13 @@ export const FileUploader = () => {
           <span className="text-xs tracking-wide text-foreground uppercase">
             {selectedFile.name}
           </span>
-          <Button size={'icon-xs'}>
+          <Button
+            size={'icon-xs'}
+            onClick={(event) => {
+              event.stopPropagation();
+              onFileChange(null);
+            }}
+          >
             <X className="size-3 cursor-pointer" />
           </Button>
         </div>
