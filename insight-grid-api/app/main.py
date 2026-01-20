@@ -4,12 +4,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 from sqlmodel import SQLModel
 
 from app.api.v1.routes_charts import router as charts_router
 from app.api.v1.routes_datasets import router as datasets_router
 from app.core.config import settings
 from app.core.logging import configure_logging
+from app.core.rate_limit import limiter
 from app.db.engine import engine
 
 
@@ -23,6 +26,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Insight Grid API", lifespan=lifespan)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,

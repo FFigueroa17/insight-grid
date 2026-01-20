@@ -2,10 +2,11 @@
 
 import json
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from sqlmodel import Session
 
 from app.db.session import get_session
+from app.core.rate_limit import limiter
 from app.repositories.datasets_repo import get_dataset
 from app.schemas.datasets import AnalyzeResponse, DatasetProfile
 from app.services.datasets_service import analyze_upload
@@ -14,8 +15,11 @@ router = APIRouter(prefix="/datasets", tags=["datasets"])
 
 
 @router.post("/analyze", response_model=AnalyzeResponse)
+@limiter.limit("5/minute")
 def analyze_dataset(
-    file: UploadFile = File(...), session: Session = Depends(get_session)
+    request: Request,
+    file: UploadFile = File(...),
+    session: Session = Depends(get_session),
 ):
     """Upload a dataset, profile it, and return AI suggestions."""
     result = analyze_upload(file, session)
