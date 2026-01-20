@@ -1,0 +1,6 @@
+fastapi[standard]
+sqlmodel
+pandas
+openpyxl
+pydantic-settings
+python-dotenv
