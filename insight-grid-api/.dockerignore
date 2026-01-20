@@ -1,0 +1,14 @@
+.git
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.venv
+.env
+.env.*
+.DS_Store
+app.db
+storage/datasets/*
+*.csv
+*.xlsx
+*.xls
