@@ -98,7 +98,20 @@ def _build_profile(df: pd.DataFrame) -> dict:
     }
 
 
-def analyze_upload(upload_file: UploadFile, session: Session) -> dict:
+def _profile_for_response(profile: dict, include_details: bool) -> dict:
+    """Return a minimal or full profile based on the response flag."""
+    if include_details:
+        return profile
+    return {
+        "row_count": profile["row_count"],
+        "column_count": profile["column_count"],
+        "columns": profile["columns"],
+    }
+
+
+def analyze_upload(
+    upload_file: UploadFile, session: Session, include_details: bool
+) -> dict:
     """Process an uploaded file and return profile + suggestions."""
     dataset_id = str(uuid4())
     ext = Path(upload_file.filename or "").suffix.lower()
@@ -141,7 +154,7 @@ def analyze_upload(upload_file: UploadFile, session: Session) -> dict:
 
     return {
         "dataset_id": dataset_id,
-        "profile": profile,
+        "profile": _profile_for_response(profile, include_details),
         "suggestions": [
             {
                 "id": s.id,

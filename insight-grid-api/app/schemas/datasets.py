@@ -20,9 +20,9 @@ class DatasetProfile(BaseModel):
     row_count: int
     column_count: int
     columns: list[ColumnInfo]
-    numeric_summary: dict[str, Any]
-    missingness: dict[str, float]
-    categorical_preview: dict[str, list[dict[str, Any]]]
+    numeric_summary: dict[str, Any] | None = None
+    missingness: dict[str, float] | None = None
+    categorical_preview: dict[str, list[dict[str, Any]]] | None = None
 
 
 class AnalyzeResponse(BaseModel):
