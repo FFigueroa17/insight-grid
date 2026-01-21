@@ -44,10 +44,43 @@ export const chartSeriesSchema = z.object({
   data: z.array(z.number()),
 });
 
-export const chartDataSchema = z.object({
+/**
+ * Schema for scatter chart data (points with x and y coordinates)
+ */
+export const scatterChartDataSchema = z.object({
+  points: z.array(
+    z.object({
+      x: z.number(),
+      y: z.number(),
+    })
+  ),
+});
+
+/**
+ * Schema for pie chart data (labels and values)
+ */
+export const pieChartDataSchema = z.object({
+  labels: z.array(z.string()),
+  values: z.array(z.number()),
+});
+
+/**
+ * Schema for bar/line/area chart data (labels and series)
+ */
+export const barLineAreaChartDataSchema = z.object({
   labels: z.array(z.string()),
   series: z.array(chartSeriesSchema),
 });
+
+/**
+ * Union schema that validates chart data based on chart type.
+ * This is a discriminated union that will be validated dynamically based on the chart_type.
+ */
+export const chartDataSchema = z.union([
+  scatterChartDataSchema,
+  pieChartDataSchema,
+  barLineAreaChartDataSchema,
+]);
 
 /**
  * Inferred TypeScript type for a full dataset analysis response.
@@ -62,6 +95,9 @@ export type AnalysisResponse = z.infer<typeof analysisResponseSchema>;
 export type AnalysisSuggestion = z.infer<typeof analysisSuggestionSchema>;
 
 /**
- * Inferred TypeScript type for chart preview data.
+ * Inferred TypeScript types for chart preview data.
  */
+export type ScatterChartData = z.infer<typeof scatterChartDataSchema>;
+export type PieChartData = z.infer<typeof pieChartDataSchema>;
+export type BarLineAreaChartData = z.infer<typeof barLineAreaChartDataSchema>;
 export type ChartData = z.infer<typeof chartDataSchema>;

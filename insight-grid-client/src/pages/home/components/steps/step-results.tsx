@@ -1,23 +1,15 @@
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { mockSuggestions } from '@/lib/mock-data';
 import { AnalysisCard } from '@/pages/home/components/analysis-card';
 import { DatasetSummary } from '@/pages/home/components/dataset-summary';
 import { useSteps } from '@/pages/home/components/steps-shell';
 import { ArrowLeft, LayoutDashboard, Sparkles } from 'lucide-react';
 
-const detectedColumns = [
-  'name',
-  'age',
-  'email',
-  'phone',
-  'address',
-  'city',
-  'state',
-];
-
 export const StepResults = () => {
-  const { dispatch } = useSteps();
+  const { dispatch, state } = useSteps();
+  const payload = state.payload;
+
+  if (!payload) return null;
 
   return (
     <div className="flex w-full flex-col items-center justify-start gap-6">
@@ -36,7 +28,14 @@ export const StepResults = () => {
         </Button>
       </div>
 
-      <DatasetSummary detectedColumns={detectedColumns} />
+      <DatasetSummary
+        summary={{
+          columns: payload.profile.columns,
+          rowCount: payload.profile.row_count,
+          columnCount: payload.profile.column_count,
+          fileName: state.file?.name,
+        }}
+      />
 
       {/* Tabs */}
       <Tabs value="suggestions" className="space-y-6">
@@ -60,8 +59,12 @@ export const StepResults = () => {
         {/* Suggestions Tab */}
         <TabsContent value="suggestions" className="mt-0">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {mockSuggestions.map((suggestion) => (
-              <AnalysisCard key={suggestion.id} suggestion={suggestion} />
+            {payload.suggestions.map((suggestion) => (
+              <AnalysisCard
+                key={suggestion.id}
+                datasetId={payload.dataset_id}
+                suggestion={suggestion}
+              />
             ))}
           </div>
         </TabsContent>
