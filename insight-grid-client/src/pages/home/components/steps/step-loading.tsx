@@ -1,9 +1,9 @@
+import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useSteps } from '@/pages/home/components/steps-shell';
 import { BarChartBig, Brain, Check, Lightbulb, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Progress } from '@/components/ui/progress';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const analyzingSteps = [
   { icon: Brain, text: 'Reading dataset structure', duration: 1500 },
@@ -40,19 +40,14 @@ export const StepLoading = () => {
     };
     runStep(0);
 
-    const completeTimeout = window.setTimeout(() => {
-      dispatch({ type: 'ANALYSIS_SUCCESS', payload: null });
-    }, 4000);
-
     return () => {
       window.clearInterval(progressInterval);
       if (stepTimeout) window.clearTimeout(stepTimeout);
-      window.clearTimeout(completeTimeout);
     };
   }, [dispatch]);
 
   return (
-    <div className="my-20 flex flex-1 flex-col items-center justify-center border-y py-20">
+    <div className="flex flex-1 flex-col items-center justify-center py-20">
       <div className="flex w-full max-w-3xl flex-col items-center justify-center px-8 py-12 text-center">
         <div className="relative mb-8">
           <div className="relative border border-border bg-card p-5">

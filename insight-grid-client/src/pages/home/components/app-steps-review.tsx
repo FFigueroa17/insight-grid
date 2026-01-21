@@ -21,7 +21,7 @@ const steps = [
   },
 ] as const;
 
-export const StepsReview = () => {
+export const AppStepsReview = () => {
   return (
     <div className="border border-border bg-card">
       {/* Header */}
@@ -36,8 +36,8 @@ export const StepsReview = () => {
         {steps.map((step) => (
           <div key={step.title} className="space-y-3 p-6">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center border border-border p-2">
-                <step.icon className="size-3.5 text-foreground" />
+              <div className="flex items-center justify-center border border-primary/50 bg-primary/10 p-2">
+                <step.icon className="size-3.5 text-primary" />
               </div>
               <span className="text-sm font-medium tracking-wide uppercase">
                 {step.title}

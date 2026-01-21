@@ -1,20 +1,30 @@
 import { FileUploader } from '@/components/file-uploader';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { AppStepsReview } from '@/pages/home/components/app-steps-review';
 import { ExampleDatasetModal } from '@/pages/home/components/example-dataset-modal';
-import { StepsReview } from '@/pages/home/components/steps-review';
 import { useSteps } from '@/pages/home/components/steps-shell';
-import { FileSpreadsheet, SparklesIcon } from 'lucide-react';
+import { useAnalyzeMutation } from '@/pages/home/hooks/use-analyze-mutation';
+import { FileSpreadsheet, SparklesIcon, Weight } from 'lucide-react';
 
 export const StepMain = () => {
   const { state, dispatch } = useSteps();
 
+  const analyzeMutation = useAnalyzeMutation();
+
+  const handleAnalyzeClick = (file: File | null) => {
+    if (!file) return;
+
+    dispatch({ type: 'START_ANALYSIS' });
+    analyzeMutation.mutate(file);
+  };
+
   return (
-    <div className="flex max-w-4xl flex-col items-center justify-center gap-12">
+    <div className="mx-auto flex max-w-4xl flex-col items-center justify-center gap-12">
       {/* Header */}
       <div className="flex max-w-xl flex-col items-center justify-center gap-4 text-center">
-        <div className="flex items-center justify-center border border-border p-2">
-          <SparklesIcon className="size-4" />
+        <div className="flex items-center justify-center border border-primary/50 bg-primary/10 p-2">
+          <SparklesIcon className="size-4 text-primary" />
         </div>
         <p className="text-sm font-light tracking-wider text-muted-foreground uppercase">
           Data Analysis
@@ -38,7 +48,7 @@ export const StepMain = () => {
         <Button
           size={'lg'}
           disabled={!state.file}
-          onClick={() => dispatch({ type: 'START_ANALYSIS' })}
+          onClick={() => handleAnalyzeClick(state.file)}
         >
           Analyze with AI
         </Button>
@@ -55,10 +65,16 @@ export const StepMain = () => {
           </span>
           <span className="text-border">|</span>
           <ExampleDatasetModal />
+          <span className="text-border">|</span>
+          <span className="inline-flex items-center gap-1.5 rounded-xs bg-muted-foreground/20 px-2 py-1 text-foreground">
+            {' '}
+            <Weight className="size-3" />
+            max 10MB size
+          </span>
         </div>
       </div>
 
-      <StepsReview />
+      <AppStepsReview />
     </div>
   );
 };

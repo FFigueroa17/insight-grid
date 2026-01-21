@@ -41,7 +41,7 @@ export const ExampleDatasetModal = () => {
           {/* Company Background */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Building2 className="size-4 text-foreground" />
+              <Building2 className="size-4 text-primary" />
               <h3 className="text-sm font-medium tracking-wide uppercase">
                 Company Background
               </h3>
@@ -61,7 +61,7 @@ export const ExampleDatasetModal = () => {
           {/* Dataset Nature */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Database className="size-4 text-foreground" />
+              <Database className="size-4 text-primary" />
               <h3 className="text-sm font-medium tracking-wide uppercase">
                 Dataset Overview
               </h3>
@@ -90,7 +90,8 @@ export const ExampleDatasetModal = () => {
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1 bg-foreground" />
-                  Sales pipeline metrics (Leads → SQLs → Opportunities → Deals won)
+                  Sales pipeline metrics (Leads → SQLs → Opportunities → Deals
+                  won)
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1 bg-foreground" />
@@ -103,7 +104,7 @@ export const ExampleDatasetModal = () => {
           {/* Analysis Process */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <LineChart className="size-4 text-foreground" />
+              <LineChart className="size-4 text-primary" />
               <h3 className="text-sm font-medium tracking-wide uppercase">
                 Analysis Process
               </h3>
@@ -114,20 +115,29 @@ export const ExampleDatasetModal = () => {
               </p>
               <div className="space-y-2 text-xs text-muted-foreground">
                 <div className="flex items-start gap-3">
-                  <span className="font-medium text-foreground">01 /</span>
-                  <span>Identify revenue trends, seasonality, and growth anomalies</span>
+                  <span className="font-medium text-primary">01 /</span>
+                  <span>
+                    Identify revenue trends, seasonality, and growth anomalies
+                  </span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="font-medium text-foreground">02 /</span>
-                  <span>Correlate customer segments and plans with churn risk</span>
+                  <span className="font-medium text-primary">02 /</span>
+                  <span>
+                    Correlate customer segments and plans with churn risk
+                  </span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="font-medium text-foreground">03 /</span>
-                  <span>Surface operational bottlenecks in support performance (Response times, SLA)</span>
+                  <span className="font-medium text-primary">03 /</span>
+                  <span>
+                    Surface operational bottlenecks in support performance
+                    (Response times, SLA)
+                  </span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="font-medium text-foreground">04 /</span>
-                  <span>Generate a focused dashboard with actionable recommendations</span>
+                  <span className="font-medium text-primary">04 /</span>
+                  <span>
+                    Generate a focused dashboard with actionable recommendations
+                  </span>
                 </div>
               </div>
             </div>
@@ -136,25 +146,25 @@ export const ExampleDatasetModal = () => {
           {/* Dataset Stats */}
           <div className="grid grid-cols-4 gap-4 border-t border-border pt-4">
             <div className="text-center">
-              <p className="text-lg font-semibold text-foreground">1.7K</p>
+              <p className="text-lg font-semibold text-primary">1.7K</p>
               <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
                 Records
               </p>
             </div>
             <div className="text-center">
-              <p className="text-lg font-semibold text-foreground">24</p>
+              <p className="text-lg font-semibold text-primary">24</p>
               <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
                 Columns
               </p>
             </div>
             <div className="text-center">
-              <p className="text-lg font-semibold text-foreground">18</p>
+              <p className="text-lg font-semibold text-primary">18</p>
               <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
                 Months
               </p>
             </div>
             <div className="text-center">
-              <p className="text-lg font-semibold text-foreground">0.2 MB</p>
+              <p className="text-lg font-semibold text-primary">0.2 MB</p>
               <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
                 Size
               </p>

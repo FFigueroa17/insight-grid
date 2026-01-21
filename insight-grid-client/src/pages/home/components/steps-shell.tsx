@@ -72,7 +72,7 @@ const StepContent = ({ state }: { state: StepState }) => {
       return <StepMain />;
     case 'main':
     default:
-      return <StepResults />;
+      return <StepMain />;
   }
 };
 

@@ -1,4 +1,5 @@
 import Home from '@/pages/home';
+import { Providers } from '@/providers/providers';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
@@ -10,7 +11,11 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <Providers>
+      <RouterProvider router={router} />
+    </Providers>
+  );
 }
 
 export default App;
