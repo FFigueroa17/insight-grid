@@ -7,6 +7,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { useSteps } from '@/pages/home/components/steps-shell';
+import { useAnalyzeMutation } from '@/pages/home/hooks/use-analyze-mutation';
 import {
   ArrowRight,
   Building2,
@@ -14,10 +16,55 @@ import {
   FileScan,
   LineChart,
 } from 'lucide-react';
+import { useState } from 'react';
 
 export const ExampleDatasetModal = () => {
+  const [open, setOpen] = useState(false);
+  const { dispatch } = useSteps();
+  
+  const analyzeMutation = useAnalyzeMutation();
+
+  const handleDatasetLoadExample = async () => {
+    try {
+      // Fetch the example file from the public folder
+      const response = await fetch(
+        '/cuscatlan_flow_el_salvador_sample_dataset.csv'
+      );
+      if (!response.ok) {
+        throw new Error('Failed to load example dataset');
+      }
+
+      // Convert the response to a Blob, then to a File
+      const blob = await response.blob();
+      const file = new File(
+        [blob],
+        'cuscatlan_flow_el_salvador_sample_dataset.csv',
+        {
+          type: 'text/csv',
+        }
+      );
+
+      // Set the file in the steps context
+      dispatch({ type: 'SET_FILE', file });
+
+      // Start the analysis automatically
+      dispatch({ type: 'START_ANALYSIS' });
+      analyzeMutation.mutate(file);
+
+      // Close the dialog
+      setOpen(false);
+    } catch (error) {
+      console.error('Error loading example dataset:', error);
+      dispatch({
+        type: 'ANALYSIS_ERROR',
+        message:
+          'Oh no! Something went wrong while loading the example dataset. Please try again.',
+      });
+    }
+  };
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button
           type="button"
@@ -173,7 +220,10 @@ export const ExampleDatasetModal = () => {
         </div>
 
         <div className="flex justify-end">
-          <Button className="gap-2 uppercase">
+          <Button
+            className="gap-2 uppercase"
+            onClick={handleDatasetLoadExample}
+          >
             Load Example Dataset
             <ArrowRight className="size-3.5" />
           </Button>
