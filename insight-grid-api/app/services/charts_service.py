@@ -1,5 +1,7 @@
 """Aggregation logic to produce chart-ready datasets."""
 
+from pathlib import Path
+
 import pandas as pd
 from fastapi import HTTPException, status
 
@@ -120,3 +122,17 @@ def chart_data_for_request(
         status_code=status.HTTP_400_BAD_REQUEST,
         detail="Unsupported chart type",
     )
+
+
+def chart_payload_from_csv_path(
+    path: Path,
+    *,
+    chart_type: str,
+    parameters: dict,
+) -> dict:
+    """Load a CSV and build the chart payload.
+
+    Intended to be run in a worker thread (pandas is CPU/IO heavy).
+    """
+    df = pd.read_csv(path)
+    return chart_data_for_request(df, chart_type, parameters)
