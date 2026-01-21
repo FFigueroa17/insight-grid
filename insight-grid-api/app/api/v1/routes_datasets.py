@@ -7,6 +7,7 @@ from fastapi import (
     Depends,
     File,
     HTTPException,
+    Request,
     UploadFile,
     status,
 )
@@ -27,6 +28,7 @@ router = APIRouter(prefix="/datasets", tags=["datasets"])
 @router.post("/analyze", response_model=AnalyzeResponse)
 @limiter.limit("5/minute")
 def analyze_dataset(
+    request: Request,
     file: UploadFile = File(...),
     include_details: bool = False,
     session: Session = Depends(get_session),

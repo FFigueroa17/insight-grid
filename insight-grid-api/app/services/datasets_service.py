@@ -1,6 +1,7 @@
 """Dataset upload, profiling, and persistence logic."""
 
 import json
+import logging
 from pathlib import Path
 from uuid import uuid4
 
@@ -11,8 +12,11 @@ from sqlmodel import Session
 from app.core.config import settings
 from app.db.models import Dataset, Suggestion
 from app.repositories.datasets_repo import create_dataset
+from app.repositories.refresh_repo import refresh_dataset_and_suggestions
 from app.repositories.suggestions_repo import create_suggestions
 from app.services.ai_service import get_suggestions
+
+logger = logging.getLogger(__name__)
 
 
 def _save_upload_file(
@@ -46,11 +50,15 @@ def _load_dataframe(path: Path, max_rows: int) -> pd.DataFrame:
             return pd.read_csv(path, nrows=max_rows)
         if ext in {".xlsx", ".xls"}:
             return pd.read_excel(path, nrows=max_rows)
-    except Exception as exc:
+    except Exception:
+        logger.exception(
+            "Failed to parse uploaded file",
+            extra={"path": str(path)},
+        )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Failed to parse file: {exc}",
-        ) from exc
+            detail="Failed to parse file",
+        ) from None
 
     raise HTTPException(
         status_code=status.HTTP_400_BAD_REQUEST,
@@ -148,8 +156,6 @@ def analyze_upload(
         stored_path=str(normalized_path),
         profile_json=json.dumps(profile),
     )
-    create_dataset(session, dataset)
-
     suggestions = [
         Suggestion(
             dataset_id=dataset_id,
@@ -160,7 +166,14 @@ def analyze_upload(
         )
         for s in suggestions_payloads
     ]
-    create_suggestions(session, suggestions)
+
+    # Ensure Dataset and Suggestions are persisted atomically.
+    with session.begin():
+        create_dataset(session, dataset)
+        create_suggestions(session, suggestions)
+
+    # Refresh after the transaction commits so we return persisted rows.
+    refresh_dataset_and_suggestions(session, dataset, suggestions)
 
     return {
         "dataset_id": dataset_id,
