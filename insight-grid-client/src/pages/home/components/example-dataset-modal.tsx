@@ -21,7 +21,7 @@ export const ExampleDatasetModal = () => {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="cursor-pointer uppercase underline underline-offset-4 transition-all hover:text-foreground inline-flex items-center gap-1.5 active:scale-97 duration-200"
+          className="inline-flex cursor-pointer items-center gap-1.5 uppercase underline underline-offset-4 transition-all duration-200 hover:text-foreground active:scale-97"
         >
           <FileScan className="size-3.5" />
           View example dataset
@@ -30,10 +30,10 @@ export const ExampleDatasetModal = () => {
       <DialogContent className="p-6 sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-lg tracking-tight">
-            NEXUS DYNAMICS INC.
+            CUSCATLÁN FLOW S.A. DE C.V.
           </DialogTitle>
           <DialogDescription className="text-xs tracking-wider uppercase">
-            Sample Enterprise Dataset
+            SAMPLE ENTERPRISE DATASET
           </DialogDescription>
         </DialogHeader>
 
@@ -48,12 +48,12 @@ export const ExampleDatasetModal = () => {
             </div>
             <div className="border-l border-border pl-6">
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Nexus Dynamics Inc. is a mid-size B2B SaaS company founded in
-                2019, specializing in workflow automation solutions for
-                enterprise clients. With headquarters in San Francisco and
-                offices in London and Singapore, the company has grown from 15
-                to 280 employees and serves over 2,400 business customers
-                globally.
+                Cuscatlán Flow S.A. de C.V. is a mid-size B2B SaaS company
+                founded in 2020 in San Salvador, building workflow automation
+                tools for operations, finance, and customer support teams. With
+                customers across El Salvador and neighboring Central America
+                markets, the company has grown from a small founding team into a
+                regional player serving hundreds of active business accounts.
               </p>
             </div>
           </div>
@@ -69,32 +69,32 @@ export const ExampleDatasetModal = () => {
             <div className="border-l border-border pl-6">
               <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
                 This dataset contains 18 months of operational and financial
-                data including:
+                data, including:
               </p>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1 bg-foreground" />
-                  Monthly recurring revenue (MRR)
+                  Monthly recurring revenue (MRR) and expansion revenue
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1 bg-foreground" />
-                  Customer acquisition costs
+                  Churn indicators by segment and plan
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1 bg-foreground" />
-                  Churn rate by segment
+                  Customer acquisition cost (CAC) and acquisition channel mix
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1 bg-foreground" />
-                  Support ticket volume
+                  Support ticket volume, first response time, and SLA breaches
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1 bg-foreground" />
-                  Sales pipeline metrics
+                  Sales pipeline metrics (Leads → SQLs → Opportunities → Deals won)
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1 bg-foreground" />
-                  Product usage analytics
+                  Product usage signals (weekly active users)
                 </div>
               </div>
             </div>
@@ -115,19 +115,19 @@ export const ExampleDatasetModal = () => {
               <div className="space-y-2 text-xs text-muted-foreground">
                 <div className="flex items-start gap-3">
                   <span className="font-medium text-foreground">01 /</span>
-                  <span>Identify revenue trends and growth anomalies</span>
+                  <span>Identify revenue trends, seasonality, and growth anomalies</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <span className="font-medium text-foreground">02 /</span>
-                  <span>Correlate customer segments with churn patterns</span>
+                  <span>Correlate customer segments and plans with churn risk</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <span className="font-medium text-foreground">03 /</span>
-                  <span>Surface operational bottlenecks in support data</span>
+                  <span>Surface operational bottlenecks in support performance (Response times, SLA)</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <span className="font-medium text-foreground">04 /</span>
-                  <span>Generate actionable dashboard recommendations</span>
+                  <span>Generate a focused dashboard with actionable recommendations</span>
                 </div>
               </div>
             </div>
@@ -136,7 +136,7 @@ export const ExampleDatasetModal = () => {
           {/* Dataset Stats */}
           <div className="grid grid-cols-4 gap-4 border-t border-border pt-4">
             <div className="text-center">
-              <p className="text-lg font-semibold text-foreground">12.4K</p>
+              <p className="text-lg font-semibold text-foreground">1.7K</p>
               <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
                 Records
               </p>
@@ -154,7 +154,7 @@ export const ExampleDatasetModal = () => {
               </p>
             </div>
             <div className="text-center">
-              <p className="text-lg font-semibold text-foreground">2.1 MB</p>
+              <p className="text-lg font-semibold text-foreground">0.2 MB</p>
               <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
                 Size
               </p>
