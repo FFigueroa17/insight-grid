@@ -1,28 +1,35 @@
 """Aggregation logic to produce chart-ready datasets."""
 
 import pandas as pd
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 
 
 def _require_param(parameters: dict, key: str) -> str:
     """Pull a required parameter or fail with a 400 error."""
     value = parameters.get(key)
     if not value:
-        raise HTTPException(status_code=400, detail=f"Missing parameter: {key}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Missing parameter: {key}",
+        )
     return value
 
 
 def _ensure_column(df: pd.DataFrame, name: str) -> None:
     """Ensure a requested column exists in the dataset."""
     if name not in df.columns:
-        raise HTTPException(status_code=400, detail=f"Unknown column: {name}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown column: {name}",
+        )
 
 
 def _ensure_numeric(df: pd.DataFrame, name: str) -> None:
     """Ensure a column is numeric when aggregations require it."""
     if not pd.api.types.is_numeric_dtype(df[name]):
         raise HTTPException(
-            status_code=400, detail=f"Column must be numeric: {name}"
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Column must be numeric: {name}",
         )
 
 
@@ -47,7 +54,8 @@ def chart_data_for_request(
             series = grouped.count()
         else:
             raise HTTPException(
-                status_code=400, detail="Unsupported aggregation"
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Unsupported aggregation",
             )
 
         # Cap categories to avoid large payloads.
@@ -77,7 +85,8 @@ def chart_data_for_request(
                 series = grouped.count()
             else:
                 raise HTTPException(
-                    status_code=400, detail="Unsupported aggregation"
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Unsupported aggregation",
                 )
         else:
             series = df[x_axis].value_counts()
@@ -107,4 +116,7 @@ def chart_data_for_request(
             ]
         }
 
-    raise HTTPException(status_code=400, detail="Unsupported chart type")
+    raise HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="Unsupported chart type",
+    )

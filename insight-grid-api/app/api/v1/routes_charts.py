@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pandas as pd
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 
 from app.db.session import get_session
@@ -23,17 +23,24 @@ def chart_data(
     """Return chart-ready data for the requested dataset and parameters."""
     dataset = get_dataset(session, dataset_id)
     if not dataset:
-        raise HTTPException(status_code=404, detail="Dataset not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dataset not found",
+        )
 
     path = Path(dataset.stored_path)
     if not path.exists():
-        raise HTTPException(status_code=404, detail="Dataset file missing")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dataset file missing",
+        )
 
     try:
         df = pd.read_csv(path)
     except Exception as exc:
         raise HTTPException(
-            status_code=400, detail=f"Failed to load dataset: {exc}"
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Failed to load dataset: {exc}",
         ) from exc
 
     return chart_data_for_request(df, payload.chart_type, payload.parameters)

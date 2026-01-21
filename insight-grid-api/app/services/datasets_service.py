@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pandas as pd
-from fastapi import HTTPException, UploadFile
+from fastapi import HTTPException, UploadFile, status
 from sqlmodel import Session
 
 from app.core.config import settings
@@ -31,7 +31,10 @@ def _save_upload_file(
             if size > max_bytes:
                 f.close()
                 dest_path.unlink(missing_ok=True)
-                raise HTTPException(status_code=413, detail="File too large")
+                raise HTTPException(
+                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    detail="File too large",
+                )
             f.write(chunk)
 
 
@@ -45,10 +48,14 @@ def _load_dataframe(path: Path, max_rows: int) -> pd.DataFrame:
             return pd.read_excel(path, nrows=max_rows)
     except Exception as exc:
         raise HTTPException(
-            status_code=400, detail=f"Failed to parse file: {exc}"
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Failed to parse file: {exc}",
         ) from exc
 
-    raise HTTPException(status_code=400, detail="Unsupported file type")
+    raise HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="Unsupported file type",
+    )
 
 
 def _numeric_summary(df: pd.DataFrame) -> dict:
@@ -116,7 +123,10 @@ def analyze_upload(
     dataset_id = str(uuid4())
     ext = Path(upload_file.filename or "").suffix.lower()
     if ext not in {".csv", ".xlsx", ".xls"}:
-        raise HTTPException(status_code=400, detail="Unsupported file type")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unsupported file type",
+        )
 
     dataset_dir = settings.storage_path / dataset_id
     original_path = dataset_dir / f"original{ext}"
