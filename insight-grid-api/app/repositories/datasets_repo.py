@@ -5,11 +5,15 @@ from sqlmodel import Session, select
 from app.db.models import Dataset
 
 
-def create_dataset(session: Session, dataset: Dataset) -> Dataset:
-    """Insert and return a dataset record."""
+def create_dataset(
+    session: Session,
+    dataset: Dataset,
+) -> Dataset:
+    """Add a dataset record to the session.
+
+    The caller is responsible for committing/rolling back the transaction.
+    """
     session.add(dataset)
-    session.commit()
-    session.refresh(dataset)
     return dataset
 
 

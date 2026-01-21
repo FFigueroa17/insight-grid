@@ -6,13 +6,14 @@ from app.db.models import Suggestion
 
 
 def create_suggestions(
-    session: Session, suggestions: list[Suggestion]
+    session: Session,
+    suggestions: list[Suggestion],
 ) -> list[Suggestion]:
-    """Insert and return suggestion records."""
+    """Add suggestion records to the session.
+
+    The caller is responsible for committing/rolling back the transaction.
+    """
     session.add_all(suggestions)
-    session.commit()
-    for s in suggestions:
-        session.refresh(s)
     return suggestions
 
 
