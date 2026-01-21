@@ -8,14 +8,23 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { Suggestion } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
+import { fetchChartData, type ChartDataRequest } from '@/pages/home/lib/queries';
+import type { AnalysisSuggestion, ChartData } from '@/pages/home/lib/validations';
+import { useQuery } from '@tanstack/react-query';
 import {
   AreaChart,
   BarChart3,
@@ -26,6 +35,14 @@ import {
   Plus,
   ScatterChart,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+} from 'recharts';
 
 const chartIcons = {
   bar: BarChart3,
@@ -36,11 +53,85 @@ const chartIcons = {
 };
 
 interface AnalysisCardProps {
-  suggestion: Suggestion;
+  datasetId: string;
+  suggestion: AnalysisSuggestion;
 }
 
-export function AnalysisCard({ suggestion }: AnalysisCardProps) {
+const buildChartConfig = (data: ChartData): ChartConfig =>
+  data.series.reduce<ChartConfig>((config, series, index) => {
+    const colorIndex = (index % 5) + 1;
+    config[series.name] = {
+      label: series.name,
+      color: `var(--chart-${colorIndex})`,
+    };
+    return config;
+  }, {});
+
+const ChartPreview = ({
+  chartId,
+  chartType,
+  data,
+}: {
+  chartId: string;
+  chartType: AnalysisSuggestion['chart_type'];
+  data: ChartData;
+}) => {
+  switch (chartType) {
+    case 'bar': {
+      const chartData = data.labels.map((label, index) => {
+        const row: Record<string, number | string> = { label };
+        data.series.forEach((series) => {
+          row[series.name] = series.data[index] ?? 0;
+        });
+        return row;
+      });
+
+      const config = buildChartConfig(data);
+
+      return (
+        <ChartContainer id={chartId} className="h-full" config={config}>
+          <BarChart data={chartData} margin={{ left: 12, right: 12 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} />
+            <YAxis tickLine={false} axisLine={false} width={64} />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            {data.series.map((series) => (
+              <Bar
+                key={series.name}
+                dataKey={series.name}
+                fill={`var(--color-${series.name})`}
+                radius={[4, 4, 0, 0]}
+              />
+            ))}
+          </BarChart>
+        </ChartContainer>
+      );
+    }
+    default:
+      return (
+        <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+          Preview unavailable for {chartType} charts yet.
+        </div>
+      );
+  }
+};
+
+export function AnalysisCard({ datasetId, suggestion }: AnalysisCardProps) {
   const Icon = chartIcons[suggestion.chart_type];
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const chartRequest = useMemo<ChartDataRequest>(
+    () => ({
+      chart_type: suggestion.chart_type,
+      parameters: suggestion.parameters,
+    }),
+    [suggestion.chart_type, suggestion.parameters]
+  );
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['chart-data', datasetId, suggestion.id, chartRequest],
+    queryFn: () => fetchChartData(datasetId, chartRequest),
+    enabled: isPreviewOpen,
+  });
 
   return (
     <Card
@@ -55,9 +146,7 @@ export function AnalysisCard({ suggestion }: AnalysisCardProps) {
           <CardTitle className="text-sm leading-tight font-medium text-balance">
             {suggestion.title}
           </CardTitle>
-          <Badge
-            className="shrink-0 gap-1.5 border-primary/20 text-primary p-3 text-xs tracking-wide capitalize uppercase bg-primary/10"
-          >
+          <Badge className="shrink-0 gap-1.5 border-primary/20 bg-primary/10 p-3 text-xs tracking-wide text-primary capitalize uppercase">
             <Icon className="size-3.5" />
             {suggestion.chart_type}
           </Badge>
@@ -80,7 +169,7 @@ export function AnalysisCard({ suggestion }: AnalysisCardProps) {
             Add to Dashboard
           </Button>
 
-          <Dialog>
+          <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" className="gap-2">
                 <Eye className="size-3.5" />
@@ -96,7 +185,24 @@ export function AnalysisCard({ suggestion }: AnalysisCardProps) {
                 </DialogTitle>
               </DialogHeader>
               <div className="h-80">
-                {/* <ChartPreview chartType={suggestion.chart_type} /> */}
+                {isLoading && <Skeleton className="h-full w-full" />}
+                {isError && (
+                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+                    Unable to load preview right now.
+                  </div>
+                )}
+                {data && (
+                  <ChartPreview
+                    chartId={`preview-${suggestion.id}`}
+                    chartType={suggestion.chart_type}
+                    data={data}
+                  />
+                )}
+                {!isLoading && !isError && !data && (
+                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+                    No preview data available.
+                  </div>
+                )}
               </div>
               <p className="text-xs text-muted-foreground">
                 {suggestion.insight}
@@ -114,9 +220,12 @@ export function AnalysisCard({ suggestion }: AnalysisCardProps) {
               <TooltipContent className="max-w-xs">
                 <p className="text-xs">
                   <strong>Why this chart?</strong> The AI detected patterns in
-                  your {suggestion.parameters.x_axis} and{' '}
-                  {suggestion.parameters.y_axis} columns that are best
-                  visualized with a {suggestion.chart_type} chart.
+                  your {suggestion.parameters.x_axis}
+                  {suggestion.parameters.y_axis
+                    ? ` and ${suggestion.parameters.y_axis}`
+                    : ''}{' '}
+                  columns that are best visualized with a{' '}
+                  {suggestion.chart_type} chart.
                 </p>
               </TooltipContent>
             </Tooltip>
