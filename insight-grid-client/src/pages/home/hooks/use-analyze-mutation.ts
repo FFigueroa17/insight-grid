@@ -1,5 +1,5 @@
 import { useSteps } from '@/pages/home/components/steps-shell';
-import { analyze } from '@/pages/home/lib/analyze';
+import { analyze } from '@/pages/home/lib/mutations';
 import { useMutation } from '@tanstack/react-query';
 
 /**

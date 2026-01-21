@@ -1,3 +1,5 @@
+import { analysisResponseSchema } from '@/pages/home/lib/validations';
+
 /**
  * Uploads a file for analysis to the server's /datasets/analyze endpoint.
  *
@@ -28,7 +30,15 @@ export const analyze = async (file: File) => {
   await new Promise((resolve) => setTimeout(resolve, 4000));
 
   const data = await res.json();
-  console.log('Analyze data', data);
+  const parsed = analysisResponseSchema.safeParse(data);
 
-  return data;
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid analyze response: ${parsed.error.issues
+        .map((issue) => issue.message)
+        .join(', ')}`
+    );
+  }
+
+  return parsed.data;
 };
