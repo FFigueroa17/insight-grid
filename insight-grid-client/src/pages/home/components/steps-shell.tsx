@@ -1,10 +1,11 @@
 import { StepLoading } from '@/pages/home/components/steps/step-loading';
 import { StepMain } from '@/pages/home/components/steps/step-main';
 import { StepResults } from '@/pages/home/components/steps/step-results';
+import type { AnalysisResponse } from '@/pages/home/lib/validations';
 import { AnimatePresence, motion } from 'motion/react';
 import { createContext, use, useMemo, useReducer, type Dispatch } from 'react';
 
-type AnalysisResult = Record<string, unknown> | null;
+type AnalysisResult = AnalysisResponse | null;
 
 type StepStatus = 'main' | 'loading' | 'results' | 'error';
 
