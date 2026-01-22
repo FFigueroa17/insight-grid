@@ -5,3 +5,4 @@ openpyxl
 pydantic-settings
 python-dotenv
 slowapi
+openai

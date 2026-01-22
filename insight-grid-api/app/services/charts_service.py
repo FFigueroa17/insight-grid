@@ -39,7 +39,11 @@ def chart_data_for_request(
     df: pd.DataFrame, chart_type: str, parameters: dict
 ) -> dict:
     """Aggregate a dataset into the shape required by each chart type."""
-    if chart_type in {"bar", "line"}:
+    sort = parameters.get("sort", "none")
+    order_by = parameters.get("order_by", "value")
+    limit = parameters.get("limit")
+
+    if chart_type in {"bar", "line", "area"}:
         x_axis = _require_param(parameters, "x_axis")
         y_axis = _require_param(parameters, "y_axis")
         aggregation = parameters.get("aggregation", "sum")
@@ -60,13 +64,57 @@ def chart_data_for_request(
                 detail="Unsupported aggregation",
             )
 
-        # Cap categories to avoid large payloads.
-        series = series.dropna().head(50)
+        series = series.dropna()
+        if order_by == "label":
+            series = series.sort_index()
+        if sort == "asc":
+            series = series.sort_values(ascending=True)
+        elif sort == "desc":
+            series = series.sort_values(ascending=False)
+        if isinstance(limit, int) and limit > 0:
+            series = series.head(limit)
+        else:
+            series = series.head(50)
         return {
             "labels": [str(i) for i in series.index.tolist()],
-            "series": [
-                {"name": y_axis, "data": [float(v) for v in series.values]}
-            ],
+            "values": [float(v) for v in series.values],
+        }
+
+    if chart_type in {"radar", "radialbar"}:
+        x_axis = _require_param(parameters, "x_axis")
+        y_axis = _require_param(parameters, "y_axis")
+        aggregation = parameters.get("aggregation", "sum")
+        _ensure_column(df, x_axis)
+        _ensure_column(df, y_axis)
+        _ensure_numeric(df, y_axis)
+
+        grouped = df.groupby(x_axis)[y_axis]
+        if aggregation == "sum":
+            series = grouped.sum()
+        elif aggregation in {"avg", "mean"}:
+            series = grouped.mean()
+        elif aggregation == "count":
+            series = grouped.count()
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Unsupported aggregation",
+            )
+
+        series = series.dropna()
+        if order_by == "label":
+            series = series.sort_index()
+        if sort == "asc":
+            series = series.sort_values(ascending=True)
+        elif sort == "desc":
+            series = series.sort_values(ascending=False)
+        if isinstance(limit, int) and limit > 0:
+            series = series.head(limit)
+        else:
+            series = series.head(50)
+        return {
+            "labels": [str(i) for i in series.index.tolist()],
+            "values": [float(v) for v in series.values],
         }
 
     if chart_type == "pie":
@@ -93,8 +141,17 @@ def chart_data_for_request(
         else:
             series = df[x_axis].value_counts()
 
-        # Limit categories for readability and payload size.
-        series = series.dropna().head(10)
+        series = series.dropna()
+        if order_by == "label":
+            series = series.sort_index()
+        if sort == "asc":
+            series = series.sort_values(ascending=True)
+        elif sort == "desc":
+            series = series.sort_values(ascending=False)
+        if isinstance(limit, int) and limit > 0:
+            series = series.head(limit)
+        else:
+            series = series.head(10)
         return {
             "labels": [str(i) for i in series.index.tolist()],
             "values": [float(v) for v in series.values],
@@ -109,8 +166,14 @@ def chart_data_for_request(
         _ensure_numeric(df, y_axis)
 
         # Cap points to keep response sizes reasonable.
+        point_limit = 200
+        if isinstance(limit, int) and limit > 0:
+            point_limit = min(limit, point_limit)
         points = (
-            df[[x_axis, y_axis]].dropna().head(5000).to_dict(orient="records")
+            df[[x_axis, y_axis]]
+            .dropna()
+            .head(point_limit)
+            .to_dict(orient="records")
         )
         return {
             "points": [

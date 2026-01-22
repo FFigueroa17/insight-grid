@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./app.db"
     storage_dir: str = "./storage/datasets"
     ai_mode: str = "mock"
+    openai_api_key: str | None = None
+    openai_model: str = "gpt-5-mini"
     cors_origins: str = "http://localhost:5173"
     max_upload_mb: int = 25
     max_rows: int = 200000

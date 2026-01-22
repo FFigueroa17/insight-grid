@@ -8,22 +8,17 @@ from pydantic import BaseModel
 class ChartDataRequest(BaseModel):
     """Chart request parameters."""
 
-    chart_type: Literal["bar", "line", "pie", "scatter"]
+    chart_type: Literal[
+        "bar", "line", "area", "pie", "scatter", "radar", "radialbar"
+    ]
     parameters: dict
-
-
-class ChartSeries(BaseModel):
-    """Series representation for bar/line charts."""
-
-    name: str
-    data: list[float]
 
 
 class ChartBarLineResponse(BaseModel):
     """Response for bar/line charts."""
 
     labels: list[str]
-    series: list[ChartSeries]
+    values: list[float]
 
 
 class ChartPieResponse(BaseModel):

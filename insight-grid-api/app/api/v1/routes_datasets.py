@@ -39,7 +39,7 @@ def analyze_dataset(
 
 @router.get("/{dataset_id}/profile", response_model=DatasetProfile)
 def get_profile(dataset_id: str, session: Session = Depends(get_session)):
-    """Fetch the stored profile for a dataset."""
+    """Fetch the stored profile for a dataset. It will provide a full profile with all the details."""  # noqa: E501
     dataset = get_dataset(session, dataset_id)
     if not dataset:
         raise HTTPException(

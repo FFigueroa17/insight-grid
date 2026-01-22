@@ -9,7 +9,9 @@ class SuggestionPayload(BaseModel):
     """Suggestion data returned by the AI layer."""
 
     title: str
-    chart_type: Literal["bar", "line", "pie", "scatter"]
+    chart_type: Literal[
+        "bar", "line", "area", "pie", "scatter", "radar", "radialbar"
+    ]
     parameters: dict
     insight: str
 
