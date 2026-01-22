@@ -7,11 +7,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { WidgetCard } from '@/pages/home/dashboard/widget-card';
-import { containerAnimation, widgetItemAnimation } from '@/pages/home/lib/anim';
+import { useDashboard } from '@/features/dashboard/components/dashboard-context';
+import { WidgetCard } from '@/features/dashboard/components/widget-card';
+import { containerAnimation, widgetItemAnimation } from '@/features/dashboard/lib/anim';
 import { Blocks } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useDashboard } from './dashboard-context';
 
 export const DashboardCanvas = () => {
   const { widgets, setActiveTab } = useDashboard();

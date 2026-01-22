@@ -1,15 +1,15 @@
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AnalysisCard } from '@/pages/home/components/analysis-card';
-import { DatasetSummary } from '@/pages/home/components/dataset-summary';
-import { useSteps } from '@/pages/home/components/steps/steps-shell';
-import { DashboardCanvas } from '@/pages/home/dashboard/dashboard-canvas';
-import type { DashboardTab } from '@/pages/home/dashboard/dashboard-context';
+import { AnalysisCard } from '@/features/dashboard/components/analysis-card';
+import { DashboardCanvas } from '@/features/dashboard/components/dashboard-canvas';
+import type { DashboardTab } from '@/features/dashboard/components/dashboard-context';
 import {
   DashboardProvider,
   useDashboard,
-} from '@/pages/home/dashboard/dashboard-context';
-import type { AnalysisResponse } from '@/pages/home/lib/validations';
+} from '@/features/dashboard/components/dashboard-context';
+import type { AnalysisResponse } from '@/features/dashboard/lib/validations';
+import { useSteps } from '@/features/steps/components/steps-shell';
+import { DatasetSummary } from '@/features/dashboard/components/dataset-summary';
 import { ArrowLeft, LayoutDashboard, Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 

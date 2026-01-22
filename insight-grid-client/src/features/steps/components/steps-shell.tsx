@@ -1,7 +1,7 @@
-import { StepLoading } from '@/pages/home/components/steps/step-loading';
-import { StepMain } from '@/pages/home/components/steps/step-main';
-import { StepResults } from '@/pages/home/components/steps/step-results';
-import type { AnalysisResponse } from '@/pages/home/lib/validations';
+import type { AnalysisResponse } from '@/features/dashboard/lib/validations';
+import { StepLoading } from '@/features/steps/components/step-loading';
+import { StepMain } from '@/features/steps/components/step-main';
+import { StepResults } from '@/features/steps/components/step-results';
 import { AnimatePresence, motion } from 'motion/react';
 import { createContext, use, useMemo, useReducer, type Dispatch } from 'react';
 

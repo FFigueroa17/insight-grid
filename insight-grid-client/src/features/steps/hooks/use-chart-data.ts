@@ -1,5 +1,5 @@
-import { fetchChartData } from '@/pages/home/lib/queries';
-import type { AnalysisSuggestion } from '@/pages/home/lib/validations';
+import type { AnalysisSuggestion } from '@/features/dashboard/lib/validations';
+import { fetchChartData } from '@/features/dashboard/api/queries';
 import { useQuery } from '@tanstack/react-query';
 
 interface UseChartDataOptions {

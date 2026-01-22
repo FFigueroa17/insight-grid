@@ -1,10 +1,10 @@
 import { FileUploader } from '@/components/file-uploader';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { AppStepsReview } from '@/pages/home/components/app-steps-review';
-import { ExampleDatasetModal } from '@/pages/home/components/example-dataset-modal';
-import { useSteps } from '@/pages/home/components/steps/steps-shell';
-import { useAnalyzeMutation } from '@/pages/home/hooks/use-analyze-mutation';
+import { useSteps } from '@/features/steps/components/steps-shell';
+import { useAnalyzeMutation } from '@/features/steps/hooks/use-analyze-mutation';
+import { AppStepsReview } from '@/features/steps/components/app-steps-review';
+import { ExampleDatasetModal } from '@/features/steps/components/example-dataset-modal';
 import { FileSpreadsheet, SparklesIcon, Weight } from 'lucide-react';
 
 export const StepMain = () => {

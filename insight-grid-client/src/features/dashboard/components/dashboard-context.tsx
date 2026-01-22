@@ -1,5 +1,5 @@
-import { createWidgetId } from '@/pages/home/lib/utils';
-import type { AnalysisSuggestion } from '@/pages/home/lib/validations';
+import { createWidgetId } from '@/features/dashboard/lib/utils';
+import type { AnalysisSuggestion } from '@/features/dashboard/lib/validations';
 import { createContext, useContext, useMemo, useState } from 'react';
 
 export type DashboardTab = 'suggestions' | 'dashboard';

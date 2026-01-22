@@ -3,7 +3,7 @@ import type {
   ChartData,
   PieBarLineAreaChartData,
   ScatterChartData,
-} from '@/pages/home/lib/validations';
+} from '@/features/dashboard/lib/validations';
 
 /**
  * Type guard to check if chart data is for scatter chart

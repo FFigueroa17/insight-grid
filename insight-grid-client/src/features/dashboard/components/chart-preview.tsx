@@ -13,14 +13,14 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
-import { useChartData } from '@/pages/home/hooks/use-chart-data';
 import {
   buildChartConfig,
   formatAxisValue,
   transformChartData,
-} from '@/pages/home/lib/utils';
-import type { AnalysisSuggestion } from '@/pages/home/lib/validations';
+} from '@/features/dashboard/lib/utils';
+import type { AnalysisSuggestion } from '@/features/dashboard/lib/validations';
+import { useChartData } from '@/features/steps/hooks/use-chart-data';
+import { cn } from '@/lib/utils';
 import { ChartArea, ChartPie, TriangleAlert } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import {

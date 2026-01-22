@@ -7,8 +7,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useSteps } from '@/pages/home/components/steps/steps-shell';
-import { useAnalyzeMutation } from '@/pages/home/hooks/use-analyze-mutation';
+import { useSteps } from '@/features/steps/components/steps-shell';
+import { useAnalyzeMutation } from '@/features/steps/hooks/use-analyze-mutation';
 import {
   ArrowRight,
   Building2,

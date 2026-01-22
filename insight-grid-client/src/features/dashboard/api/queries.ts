@@ -1,11 +1,11 @@
 import type {
   AnalysisSuggestion,
   ChartData,
-} from '@/pages/home/lib/validations';
+} from '@/features/dashboard/lib/validations';
 import {
   barLineAreaChartDataSchema,
   scatterChartDataSchema,
-} from '@/pages/home/lib/validations';
+} from '@/features/dashboard/lib/validations';
 import { z } from 'zod';
 
 export type ChartDataRequest = {

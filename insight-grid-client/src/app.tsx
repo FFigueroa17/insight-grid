@@ -1,5 +1,5 @@
 import Home from '@/pages/home';
-import { Providers } from '@/providers/providers';
+import { Providers } from '@/components/layout/providers';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 

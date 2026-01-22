@@ -1,4 +1,4 @@
-import { analysisResponseSchema } from '@/pages/home/lib/validations';
+import { analysisResponseSchema } from '@/features/dashboard/lib/validations';
 
 /**
  * Uploads a file for analysis to the server's /datasets/analyze endpoint.

@@ -4,7 +4,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { AnalysisResponse } from '@/pages/home/lib/validations';
+import type { AnalysisResponse } from '@/features/dashboard/lib/validations';
 import { Columns3, FileSpreadsheet, Table } from 'lucide-react';
 
 type Props = {

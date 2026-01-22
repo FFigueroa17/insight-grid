@@ -1,6 +1,6 @@
 import { Progress } from '@/components/ui/progress';
+import { useSteps } from '@/features/steps/components/steps-shell';
 import { cn } from '@/lib/utils';
-import { useSteps } from '@/pages/home/components/steps/steps-shell';
 import {
   BarChartBig,
   Blocks,

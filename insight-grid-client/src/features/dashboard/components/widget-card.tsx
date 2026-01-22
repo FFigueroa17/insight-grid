@@ -15,8 +15,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { ChartPreview } from '@/features/dashboard/components/chart-preview';
 import { cn } from '@/lib/utils';
-import { ChartPreview } from '@/pages/home/components/chart-preview';
 import {
   AreaChart,
   ArrowDown,

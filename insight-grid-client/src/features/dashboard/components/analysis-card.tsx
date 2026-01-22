@@ -14,9 +14,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { useDashboard } from '@/features/dashboard/components/dashboard-context';
+import type { AnalysisSuggestion } from '@/features/dashboard/lib/validations';
 import { cn } from '@/lib/utils';
-import { useDashboard } from '@/pages/home/dashboard/dashboard-context';
-import type { AnalysisSuggestion } from '@/pages/home/lib/validations';
 import {
   AreaChart,
   BarChart3,
@@ -76,17 +76,15 @@ export function AnalysisCard({
         </div>
       </CardHeader>
 
-      <CardContent className="gap-4 flex flex-col justify-between h-full">
+      <CardContent className="flex h-full flex-col justify-between gap-4">
         <Tooltip>
           <TooltipTrigger asChild>
-            <p className="md:line-clamp-5 pr-4 text-xs leading-relaxed text-muted-foreground">
+            <p className="pr-4 text-xs leading-relaxed text-muted-foreground md:line-clamp-5">
               {suggestion.insight}
             </p>
           </TooltipTrigger>
           <TooltipContent className="max-w-xs">
-            <p className="text-xs leading-relaxed">
-              {suggestion.insight}
-            </p>
+            <p className="text-xs leading-relaxed">{suggestion.insight}</p>
           </TooltipContent>
         </Tooltip>
 
