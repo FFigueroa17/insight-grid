@@ -4,17 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart';
 import {
   Tooltip,
   TooltipContent,
@@ -22,9 +16,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { fetchChartData, type ChartDataRequest } from '@/pages/home/lib/queries';
-import type { AnalysisSuggestion, ChartData } from '@/pages/home/lib/validations';
-import { useQuery } from '@tanstack/react-query';
+import type { AnalysisSuggestion } from '@/pages/home/lib/validations';
 import {
   AreaChart,
   BarChart3,
@@ -35,14 +27,8 @@ import {
   Plus,
   ScatterChart,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { useState } from 'react';
+import { ChartPreview } from './chart-preview';
 
 const chartIcons = {
   bar: BarChart3,
@@ -57,81 +43,9 @@ interface AnalysisCardProps {
   suggestion: AnalysisSuggestion;
 }
 
-const buildChartConfig = (data: ChartData): ChartConfig =>
-  data.series.reduce<ChartConfig>((config, series, index) => {
-    const colorIndex = (index % 5) + 1;
-    config[series.name] = {
-      label: series.name,
-      color: `var(--chart-${colorIndex})`,
-    };
-    return config;
-  }, {});
-
-const ChartPreview = ({
-  chartId,
-  chartType,
-  data,
-}: {
-  chartId: string;
-  chartType: AnalysisSuggestion['chart_type'];
-  data: ChartData;
-}) => {
-  switch (chartType) {
-    case 'bar': {
-      const chartData = data.labels.map((label, index) => {
-        const row: Record<string, number | string> = { label };
-        data.series.forEach((series) => {
-          row[series.name] = series.data[index] ?? 0;
-        });
-        return row;
-      });
-
-      const config = buildChartConfig(data);
-
-      return (
-        <ChartContainer id={chartId} className="h-full" config={config}>
-          <BarChart data={chartData} margin={{ left: 12, right: 12 }}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} />
-            <YAxis tickLine={false} axisLine={false} width={64} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            {data.series.map((series) => (
-              <Bar
-                key={series.name}
-                dataKey={series.name}
-                fill={`var(--color-${series.name})`}
-                radius={[4, 4, 0, 0]}
-              />
-            ))}
-          </BarChart>
-        </ChartContainer>
-      );
-    }
-    default:
-      return (
-        <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-          Preview unavailable for {chartType} charts yet.
-        </div>
-      );
-  }
-};
-
 export function AnalysisCard({ datasetId, suggestion }: AnalysisCardProps) {
-  const Icon = chartIcons[suggestion.chart_type];
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const chartRequest = useMemo<ChartDataRequest>(
-    () => ({
-      chart_type: suggestion.chart_type,
-      parameters: suggestion.parameters,
-    }),
-    [suggestion.chart_type, suggestion.parameters]
-  );
-
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['chart-data', datasetId, suggestion.id, chartRequest],
-    queryFn: () => fetchChartData(datasetId, chartRequest),
-    enabled: isPreviewOpen,
-  });
+  const Icon = chartIcons[suggestion.chart_type];
 
   return (
     <Card
@@ -177,34 +91,31 @@ export function AnalysisCard({ datasetId, suggestion }: AnalysisCardProps) {
               </Button>
             </DialogTrigger>
 
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="w-full p-6 sm:max-w-none md:w-[800px]">
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2 text-sm">
-                  <Icon className="h-4 w-4 text-foreground" />
+                <DialogTitle className="flex items-center gap-2">
+                  <div className="inline-flex justify-center border border-primary/50 bg-primary/10 p-1.5">
+                    <Icon className="size-3.5 text-primary" />
+                  </div>
                   {suggestion.title}
                 </DialogTitle>
+                <DialogDescription className="sr-only" />
               </DialogHeader>
-              <div className="h-80">
-                {isLoading && <Skeleton className="h-full w-full" />}
-                {isError && (
-                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                    Unable to load preview right now.
-                  </div>
-                )}
-                {data && (
-                  <ChartPreview
-                    chartId={`preview-${suggestion.id}`}
-                    chartType={suggestion.chart_type}
-                    data={data}
-                  />
-                )}
-                {!isLoading && !isError && !data && (
-                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                    No preview data available.
-                  </div>
-                )}
+
+              {/* Chart Preview */}
+              <div className="mt-4 h-fit w-full">
+                <ChartPreview
+                  chartData={{
+                    chartId: `preview-${suggestion.id}`,
+                    datasetId,
+                    suggestion,
+                    enabled: isPreviewOpen,
+                  }}
+                />
               </div>
-              <p className="text-xs text-muted-foreground">
+
+              {/* Insight */}
+              <p className="mt-4 text-xs text-muted-foreground">
                 {suggestion.insight}
               </p>
             </DialogContent>
