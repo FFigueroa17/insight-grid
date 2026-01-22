@@ -10,7 +10,7 @@ import { analysisResponseSchema } from '@/pages/home/lib/validations';
  * @returns The server response parsed as JSON.
  * @throws If the server responds with a non-2xx status, throws an Error with response text.
  */
-export const analyze = async (file: File) => {
+export const analyzeDatasetFile = async (file: File) => {
   const form = new FormData();
   form.append('file', file);
 
@@ -27,7 +27,7 @@ export const analyze = async (file: File) => {
   }
 
   // Wait for 4 seconds
-  await new Promise((resolve) => setTimeout(resolve, 4000));
+  // await new Promise((resolve) => setTimeout(resolve, 4000));
 
   const data = await res.json();
   const parsed = analysisResponseSchema.safeParse(data);

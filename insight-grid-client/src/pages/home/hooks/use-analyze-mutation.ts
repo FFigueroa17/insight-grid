@@ -1,5 +1,5 @@
 import { useSteps } from '@/pages/home/components/steps-shell';
-import { analyze } from '@/pages/home/lib/mutations';
+import { analyzeDatasetFile } from '@/pages/home/lib/mutations';
 import { useMutation } from '@tanstack/react-query';
 
 /**
@@ -11,7 +11,7 @@ export const useAnalyzeMutation = () => {
 
   return useMutation({
     // Upload file to analysis endpoint
-    mutationFn: async (file: File) => analyze(file),
+    mutationFn: async (file: File) => analyzeDatasetFile(file),
     onSuccess: (data) => dispatch({ type: 'ANALYSIS_SUCCESS', payload: data }),
     onError: (err) =>
       dispatch({
