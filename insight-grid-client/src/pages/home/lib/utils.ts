@@ -118,3 +118,16 @@ export const buildChartConfig = (data: ChartData): ChartConfig => {
   // Fallback for unknown types
   return {};
 };
+
+/**
+ * Creates a unique widget ID.
+ *
+ * @returns A string representing the widget ID.
+ */
+export const createWidgetId = () => {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+};

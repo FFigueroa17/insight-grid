@@ -1,5 +1,7 @@
 import {
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
@@ -11,6 +13,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { useChartData } from '@/pages/home/hooks/use-chart-data';
 import {
   buildChartConfig,
@@ -25,7 +28,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Line,
   LineChart,
   Pie,
@@ -43,9 +45,10 @@ interface ChartPreviewProps {
     suggestion: AnalysisSuggestion;
     enabled?: boolean;
   };
+  className?: string;
 }
 
-export function ChartPreview({ chartData }: ChartPreviewProps) {
+export function ChartPreview({ chartData, className }: ChartPreviewProps) {
   const { chartId, datasetId, suggestion, enabled } = chartData;
   const { data, isLoading, isError } = useChartData({
     datasetId,
@@ -108,16 +111,22 @@ export function ChartPreview({ chartData }: ChartPreviewProps) {
         <ChartContainer
           id={chartId}
           config={config}
-          className="min-h-[400px] w-full border border-dashed p-4"
+          className={cn(
+            'aspect-video max-h-[400px] min-h-[250px] w-full border border-dashed p-4',
+            className
+          )}
         >
           <BarChart
             data={chartData}
             margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
           >
             <CartesianGrid vertical={false} />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} />
-            <YAxis tickLine={false} axisLine={false} width={64} />
+            <XAxis dataKey="label" tickLine={false} />
+            <YAxis tickLine={false} width={64} />
+
             <ChartTooltip content={<ChartTooltipContent />} />
+            <ChartLegend content={<ChartLegendContent />} />
+
             {data.series.map((series) => (
               <Bar
                 key={series.name}
@@ -146,7 +155,10 @@ export function ChartPreview({ chartData }: ChartPreviewProps) {
         <ChartContainer
           id={chartId}
           config={config}
-          className="min-h-[400px] w-full border border-dashed p-4"
+          className={cn(
+            'aspect-video max-h-[400px] min-h-[250px] w-full border border-dashed p-4',
+            className
+          )}
         >
           <LineChart
             data={chartData}
@@ -189,18 +201,16 @@ export function ChartPreview({ chartData }: ChartPreviewProps) {
         <ChartContainer
           id={chartId}
           config={config}
-          className="min-h-[400px] w-full border border-dashed p-4"
+          className={cn(
+            'aspect-video max-h-[400px] min-h-[250px] w-full border border-dashed p-4',
+            className
+          )}
         >
           <PieChart>
-            <ChartTooltip content={<ChartTooltipContent nameKey="label" />} />
-            <Pie data={chartData} dataKey="value" nameKey="label">
-              {chartData.map((entry, index) => (
-                <Cell
-                  key={`${entry.label}-${index}`}
-                  fill={String(entry.fill)}
-                />
-              ))}
-            </Pie>
+            <ChartTooltip
+              content={<ChartTooltipContent hideLabel nameKey="label" />}
+            />
+            <Pie data={chartData} dataKey="value" label nameKey="label" />
           </PieChart>
         </ChartContainer>
       );
@@ -221,9 +231,12 @@ export function ChartPreview({ chartData }: ChartPreviewProps) {
         <ChartContainer
           id={chartId}
           config={config}
-          className="min-h-[400px] w-full border border-dashed p-4"
+          className={cn(
+            'aspect-video max-h-[400px] min-h-[250px] w-full border border-dashed p-4',
+            className
+          )}
         >
-          <ScatterChart margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+          <ScatterChart margin={{ top: 10, right: 10, left: -30, bottom: 0 }}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="x"

@@ -16,6 +16,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { useDashboard } from '@/pages/home/dashboard/dashboard-context';
 import type { AnalysisSuggestion } from '@/pages/home/lib/validations';
 import {
   AreaChart,
@@ -45,6 +46,7 @@ interface AnalysisCardProps {
 
 export function AnalysisCard({ datasetId, suggestion }: AnalysisCardProps) {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const { addWidget } = useDashboard();
   const Icon = chartIcons[suggestion.chart_type];
 
   return (
@@ -74,8 +76,7 @@ export function AnalysisCard({ datasetId, suggestion }: AnalysisCardProps) {
 
         <div className="flex items-center gap-2">
           <Button
-            // onClick={() => onAddToDashboard(suggestion)}
-            // disabled={isAdded}
+            onClick={() => addWidget(datasetId, suggestion)}
             className="flex-1 gap-2 text-xs"
           >
             <Plus className="size-3.5" />

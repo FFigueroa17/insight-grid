@@ -3,6 +3,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AnalysisCard } from '@/pages/home/components/analysis-card';
 import { DatasetSummary } from '@/pages/home/components/dataset-summary';
 import { useSteps } from '@/pages/home/components/steps-shell';
+import { DashboardCanvas } from '@/pages/home/dashboard/dashboard-canvas';
+import type { DashboardTab } from '@/pages/home/dashboard/dashboard-context';
+import { DashboardProvider, useDashboard } from '@/pages/home/dashboard/dashboard-context';
+import type { AnalysisResponse } from '@/pages/home/lib/validations';
 import { ArrowLeft, LayoutDashboard, Sparkles } from 'lucide-react';
 
 export const StepResults = () => {
@@ -10,6 +14,34 @@ export const StepResults = () => {
   const payload = state.payload;
 
   if (!payload) return null;
+
+  return (
+    <DashboardProvider>
+      <StepResultsContent
+        payload={payload}
+        fileName={state.file?.name}
+        onReset={() => dispatch({ type: 'RESET' })}
+      />
+    </DashboardProvider>
+  );
+};
+
+type StepResultsContentProps = {
+  payload: AnalysisResponse;
+  fileName?: string;
+  onReset: () => void;
+};
+
+const StepResultsContent = ({
+  payload,
+  fileName,
+  onReset,
+}: StepResultsContentProps) => {
+  const { activeTab, setActiveTab } = useDashboard();
+
+  const handleTabChange = (value: string) => {
+    setActiveTab(value as DashboardTab);
+  };
 
   return (
     <div className="flex w-full flex-col items-center justify-start gap-6">
@@ -22,7 +54,7 @@ export const StepResults = () => {
           <h1 className="text-2xl tracking-tight">Your Insights</h1>
         </div>
 
-        <Button onClick={() => dispatch({ type: 'RESET' })} className="gap-2">
+        <Button onClick={onReset} className="gap-2">
           <ArrowLeft className="size-3.5" />
           <span className="hidden sm:inline">New Analysis</span>
         </Button>
@@ -31,14 +63,18 @@ export const StepResults = () => {
       <DatasetSummary
         summary={{
           columns: payload.profile.columns,
+          fileName,
           rowCount: payload.profile.row_count,
           columnCount: payload.profile.column_count,
-          fileName: state.file?.name,
         }}
       />
 
       {/* Tabs */}
-      <Tabs value="suggestions" className="space-y-6">
+      <Tabs
+        value={activeTab}
+        onValueChange={handleTabChange}
+        className="space-y-6 min-w-full"
+      >
         <TabsList className="border border-border">
           <TabsTrigger
             value="suggestions"
@@ -70,7 +106,9 @@ export const StepResults = () => {
         </TabsContent>
 
         {/* Dashboard Tab */}
-        <TabsContent value="dashboard" className="mt-0"></TabsContent>
+        <TabsContent value="dashboard" className="mt-0">
+          <DashboardCanvas />
+        </TabsContent>
       </Tabs>
     </div>
   );
