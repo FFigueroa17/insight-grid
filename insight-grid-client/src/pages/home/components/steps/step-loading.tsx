@@ -1,71 +1,109 @@
 import { Progress } from '@/components/ui/progress';
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useSteps } from '@/pages/home/components/steps/steps-shell';
-import { BarChartBig, Brain, Check, Lightbulb, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  BarChartBig,
+  Blocks,
+  Brain,
+  Check,
+  Lightbulb,
+  Sparkles,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 const analyzingSteps = [
-  { icon: Brain, text: 'Reading dataset structure', duration: 1500 },
-  { icon: BarChartBig, text: 'Detecting patterns & trends', duration: 1200 },
-  { icon: Lightbulb, text: 'Generating visualizations', duration: 1000 },
-  { icon: Sparkles, text: 'Crafting insights', duration: 2000 },
+  { icon: Brain, text: 'Reading dataset structure', duration: 5000 },
+  { icon: BarChartBig, text: 'Detecting patterns & trends', duration: 3000 },
+  { icon: Lightbulb, text: 'Generating visualizations', duration: 2500 },
+  { icon: Sparkles, text: 'Crafting insights', duration: 4500 },
 ];
 
 export const StepLoading = () => {
-  const { dispatch } = useSteps();
+  const { state } = useSteps();
+
   const [progress, setProgress] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
 
-  useEffect(() => {
-    const progressInterval = window.setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          window.clearInterval(progressInterval);
-          return 100;
-        }
-        return prev + 1.5;
-      });
-    }, 60);
+  const stepBoundaries = useMemo(() => {
+    return analyzingSteps.reduce<number[]>((acc, step) => {
+      const last = acc[acc.length - 1] ?? 0;
+      acc.push(last + step.duration);
+      return acc;
+    }, []);
+  }, []);
 
-    let stepTimeout: ReturnType<typeof setTimeout> | null = null;
-    const runStep = (stepIndex: number) => {
-      if (stepIndex >= analyzingSteps.length) return;
-      setCurrentStep(stepIndex);
-      stepTimeout = window.setTimeout(() => {
-        setCompletedSteps((prev) => [...prev, stepIndex]);
-        runStep(stepIndex + 1);
-      }, analyzingSteps[stepIndex].duration);
+  const totalDuration = useMemo(
+    () => stepBoundaries[stepBoundaries.length - 1] ?? 0,
+    [stepBoundaries]
+  );
+
+  useEffect(() => {
+    const startedAt = state.startedAt;
+    if (
+      state.status !== 'loading' ||
+      startedAt === null ||
+      totalDuration === 0
+    ) {
+      const resetTimeout = window.setTimeout(() => {
+        setProgress(0);
+        setCurrentStep(0);
+        setCompletedSteps([]);
+      }, 0);
+      return () => {
+        window.clearTimeout(resetTimeout);
+      };
+    }
+
+    const updateProgress = () => {
+      const elapsed = Date.now() - startedAt;
+      const boundedElapsed = Math.min(elapsed, totalDuration);
+      const visualProgress = Math.min(
+        95,
+        (boundedElapsed / totalDuration) * 95
+      );
+
+      const completed = stepBoundaries.reduce<number[]>(
+        (acc, boundary, index) => {
+          if (elapsed >= boundary) acc.push(index);
+          return acc;
+        },
+        []
+      );
+
+      setProgress(visualProgress);
+      setCompletedSteps(completed);
+      setCurrentStep(Math.min(completed.length, analyzingSteps.length - 1));
     };
-    runStep(0);
+
+    const kickoffTimeout = window.setTimeout(updateProgress, 0);
+    const progressInterval = window.setInterval(updateProgress, 60);
 
     return () => {
+      window.clearTimeout(kickoffTimeout);
       window.clearInterval(progressInterval);
-      if (stepTimeout) window.clearTimeout(stepTimeout);
     };
-  }, [dispatch]);
+  }, [state.status, state.startedAt, stepBoundaries, totalDuration]);
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center py-20">
       <div className="flex w-full max-w-3xl flex-col items-center justify-center px-8 py-12 text-center">
         <div className="relative mb-8">
-          <div className="relative border border-border bg-card p-5">
-            <Sparkles className="h-8 w-8 text-foreground" />
-            <div className="absolute inset-0 overflow-hidden">
-              <div className="scan-line absolute right-0 left-0 h-px bg-foreground/20" />
-            </div>
+          {/* Loading animation */}
+          <div className="relative border border-primary/20 bg-primary/5 p-4">
+            <Blocks className="size-6 text-primary" />
           </div>
-          <div className="absolute -top-1 -left-1 h-2 w-2 border-t border-l border-foreground" />
-          <div className="absolute -top-1 -right-1 h-2 w-2 border-t border-r border-foreground" />
-          <div className="absolute -bottom-1 -left-1 h-2 w-2 border-b border-l border-foreground" />
-          <div className="absolute -right-1 -bottom-1 h-2 w-2 border-r border-b border-foreground" />
+
+          <div className="absolute -top-1 -left-1 h-2 w-2 border-t border-l border-primary" />
+          <div className="absolute -top-1 -right-1 h-2 w-2 border-t border-r border-primary" />
+          <div className="absolute -bottom-1 -left-1 h-2 w-2 border-b border-l border-primary" />
+          <div className="absolute -right-1 -bottom-1 h-2 w-2 border-r border-b border-primary" />
         </div>
 
-        <h2 className="mb-1 text-center text-sm font-semibold tracking-tight text-foreground uppercase">
+        <h2 className="mb-1 text-center text-sm font-semibold tracking-wide text-foreground uppercase">
           Analyzing Dataset
         </h2>
-        <p className="mb-6 text-[10px] text-muted-foreground">
+        <p className="mb-6 text-xs text-muted-foreground">
           This typically takes a few seconds
         </p>
 
@@ -90,16 +128,19 @@ export const StepLoading = () => {
                 <div
                   className={cn(
                     'flex h-5 w-5 items-center justify-center border transition-all duration-300',
-                    isCompleted && 'border-foreground bg-foreground',
+                    isCompleted && 'border-primary/30 bg-primary',
                     isActive && 'border-foreground',
                     !isCompleted && !isActive && 'border-border'
                   )}
                 >
                   {isCompleted ? (
-                    <Check className="h-3 w-3 text-background" />
+                    <Check className="size-3 text-primary-foreground" />
                   ) : (
                     <StepIcon
-                      className={cn('h-2.5 w-2.5', isActive && 'animate-pulse')}
+                      className={cn(
+                        'size-2.5 text-primary',
+                        isActive && 'animate-pulse'
+                      )}
                     />
                   )}
                 </div>
@@ -146,35 +187,10 @@ export const StepLoading = () => {
           <Progress value={progress} className="h-0.5" />
         </div>
 
-        <div className="w-full max-w-md">
-          <p className="mb-3 text-center text-[10px] tracking-wider text-muted-foreground uppercase">
-            Preparing your dashboard
-          </p>
-          <div className="grid grid-cols-2 gap-2 opacity-30">
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="border border-border bg-card p-3"
-                style={{ animationDelay: `${i * 100}ms` }}
-              >
-                <Skeleton className="mb-2 h-2 w-2/3" />
-                <Skeleton className="h-12 w-full" />
-              </div>
-            ))}
-          </div>
-        </div>
+        <p className="text-center text-xs tracking-wider text-muted-foreground uppercase">
+          Preparing your dashboard
+        </p>
       </div>
-      <style>{`
-        @keyframes scan {
-          0%, 100% { top: 0; opacity: 0; }
-          10% { opacity: 1; }
-          90% { opacity: 1; }
-          100% { top: 100%; opacity: 0; }
-        }
-        .scan-line {
-          animation: scan 1.5s ease-in-out infinite;
-        }
-      `}</style>
     </div>
   );
 };

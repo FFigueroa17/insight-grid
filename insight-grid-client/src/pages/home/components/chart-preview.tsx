@@ -17,14 +17,15 @@ import { cn } from '@/lib/utils';
 import { useChartData } from '@/pages/home/hooks/use-chart-data';
 import {
   buildChartConfig,
-  isBarLineAreaChartData,
-  isPieChartData,
-  isScatterChartData,
+  formatAxisValue,
   transformChartData,
 } from '@/pages/home/lib/utils';
 import type { AnalysisSuggestion } from '@/pages/home/lib/validations';
-import { ChartArea, TriangleAlert } from 'lucide-react';
+import { ChartArea, ChartPie, TriangleAlert } from 'lucide-react';
+import type { ComponentProps } from 'react';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -32,6 +33,12 @@ import {
   LineChart,
   Pie,
   PieChart,
+  PolarAngleAxis,
+  PolarGrid,
+  Radar,
+  RadarChart,
+  RadialBar,
+  RadialBarChart,
   Scatter,
   ScatterChart,
   XAxis,
@@ -46,6 +53,28 @@ interface ChartPreviewProps {
     enabled?: boolean;
   };
   className?: string;
+}
+
+interface ChartFrameProps {
+  chartId: string;
+  config: ComponentProps<typeof ChartContainer>['config'];
+  className?: string;
+  children: ComponentProps<typeof ChartContainer>['children'];
+}
+
+function ChartFrame({ chartId, config, className, children }: ChartFrameProps) {
+  return (
+    <ChartContainer
+      id={chartId}
+      config={config}
+      className={cn(
+        'aspect-video max-h-[400px] min-h-[250px] w-full border border-dashed p-4',
+        className
+      )}
+    >
+      {children}
+    </ChartContainer>
+  );
 }
 
 export function ChartPreview({ chartData, className }: ChartPreviewProps) {
@@ -95,173 +124,222 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
 
   switch (suggestion.chart_type) {
     case 'bar': {
-      // Type guard to ensure we have bar chart data structure
-      if (!isBarLineAreaChartData(data)) {
-        return (
-          <div className="flex h-full min-h-[200px] items-center justify-center text-xs text-muted-foreground">
-            Invalid data format for bar chart
-          </div>
-        );
-      }
-
       const chartData = transformChartData(data);
       const config = buildChartConfig(data);
 
       return (
-        <ChartContainer
-          id={chartId}
-          config={config}
-          className={cn(
-            'aspect-video max-h-[400px] min-h-[250px] w-full border border-dashed p-4',
-            className
-          )}
-        >
+        <ChartFrame chartId={chartId} config={config} className={className}>
           <BarChart
             data={chartData}
-            margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
+            margin={{ top: 0, right: 40, left: -10, bottom: 20 }}
           >
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="label" tickLine={false} />
-            <YAxis tickLine={false} width={64} />
+            <CartesianGrid />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              tickMargin={8}
+              tickFormatter={formatAxisValue}
+            />
+            <YAxis
+              tickLine={false}
+              width={80}
+              tickFormatter={formatAxisValue}
+            />
 
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
+            <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
 
-            {data.series.map((series) => (
-              <Bar
-                key={series.name}
-                dataKey={series.name}
-                fill={`var(--color-${series.name})`}
-                radius={[4, 4, 0, 0]}
-              />
-            ))}
+            <Bar dataKey="value" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
           </BarChart>
-        </ChartContainer>
+        </ChartFrame>
       );
     }
     case 'line': {
-      if (!isBarLineAreaChartData(data)) {
-        return (
-          <div className="flex h-full min-h-[200px] items-center justify-center text-xs text-muted-foreground">
-            Invalid data format for line chart
-          </div>
-        );
-      }
-
       const chartData = transformChartData(data);
       const config = buildChartConfig(data);
 
       return (
-        <ChartContainer
-          id={chartId}
-          config={config}
-          className={cn(
-            'aspect-video max-h-[400px] min-h-[250px] w-full border border-dashed p-4',
-            className
-          )}
-        >
+        <ChartFrame chartId={chartId} config={config} className={className}>
           <LineChart
             data={chartData}
-            margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
+            margin={{ top: 0, right: 40, left: -10, bottom: 20 }}
           >
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} />
-            <YAxis tickLine={false} axisLine={false} width={64} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            {data.series.map((series) => (
-              <Line
-                key={series.name}
-                dataKey={series.name}
-                type="monotone"
-                stroke={`var(--color-${series.name})`}
-                strokeWidth={2}
-                dot={false}
-              />
-            ))}
+            <CartesianGrid />
+
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              tickMargin={8}
+              tickFormatter={formatAxisValue}
+            />
+            <YAxis
+              tickLine={false}
+              width={64}
+              tickFormatter={formatAxisValue}
+            />
+
+            <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+
+            <Line
+              dataKey="value"
+              type="monotone"
+              stroke="var(--chart-2)"
+              strokeWidth={2}
+              dot={false}
+            />
           </LineChart>
-        </ChartContainer>
+        </ChartFrame>
       );
     }
     case 'pie': {
-      if (!isPieChartData(data)) {
-        return (
-          <div className="flex h-full min-h-[200px] items-center justify-center text-xs text-muted-foreground">
-            Invalid data format for pie chart
-          </div>
-        );
-      }
-
-      const chartData = transformChartData(data).map((entry, index) => ({
-        ...entry,
-        fill: `var(--chart-${(index % 5) + 1})`,
-      })) as Array<{ label: string; value: number; fill: string }>;
-      const config = buildChartConfig(data);
-
-      return (
-        <ChartContainer
-          id={chartId}
-          config={config}
-          className={cn(
-            'aspect-video max-h-[400px] min-h-[250px] w-full border border-dashed p-4',
-            className
-          )}
-        >
-          <PieChart>
-            <ChartTooltip
-              content={<ChartTooltipContent hideLabel nameKey="label" />}
-            />
-            <Pie data={chartData} dataKey="value" label nameKey="label" />
-          </PieChart>
-        </ChartContainer>
-      );
-    }
-    case 'scatter': {
-      if (!isScatterChartData(data)) {
-        return (
-          <div className="flex h-full min-h-[200px] items-center justify-center text-xs text-muted-foreground">
-            Invalid data format for scatter chart
-          </div>
-        );
-      }
-
       const chartData = transformChartData(data);
       const config = buildChartConfig(data);
 
       return (
-        <ChartContainer
-          id={chartId}
-          config={config}
-          className={cn(
-            'aspect-video max-h-[400px] min-h-[250px] w-full border border-dashed p-4',
-            className
-          )}
-        >
-          <ScatterChart margin={{ top: 10, right: 10, left: -30, bottom: 0 }}>
-            <CartesianGrid vertical={false} />
+        <ChartFrame chartId={chartId} config={config} className={className}>
+          <PieChart>
+            <ChartTooltip
+              content={<ChartTooltipContent indicator="line" nameKey="label" />}
+            />
+            <ChartLegend content={<ChartLegendContent nameKey="label" />} />
+
+            <Pie data={chartData} dataKey="value" nameKey="label" label />
+          </PieChart>
+        </ChartFrame>
+      );
+    }
+    case 'scatter': {
+      const chartData = transformChartData(data);
+      const config = buildChartConfig(data);
+
+      return (
+        <ChartFrame chartId={chartId} config={config} className={className}>
+          <ScatterChart margin={{ top: 0, right: 40, left: -10, bottom: 20 }}>
+            <CartesianGrid />
+            <XAxis dataKey="x" type="number" tickLine={false} />
+            <YAxis dataKey="y" type="number" tickLine={false} width={64} />
+
+            <ChartTooltip content={<ChartTooltipContent />} />
+
+            <Scatter data={chartData} dataKey="x" fill="var(--chart-2)" />
+          </ScatterChart>
+        </ChartFrame>
+      );
+    }
+    case 'area': {
+      const chartData = transformChartData(data);
+      const config = buildChartConfig(data);
+
+      return (
+        <ChartFrame chartId={chartId} config={config} className={className}>
+          <AreaChart
+            accessibilityLayer
+            data={chartData}
+            margin={{ top: 0, right: 40, left: -10, bottom: 20 }}
+          >
+            <CartesianGrid />
             <XAxis
-              dataKey="x"
-              type="number"
+              dataKey="label"
               tickLine={false}
-              axisLine={false}
+              tickMargin={8}
+              textAnchor="start"
+              tickFormatter={formatAxisValue}
             />
             <YAxis
-              dataKey="y"
-              type="number"
+              dataKey="value"
               tickLine={false}
-              axisLine={false}
-              width={64}
+              width={80}
+              tickFormatter={formatAxisValue}
             />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Scatter data={chartData} fill="var(--chart-1)" />
-          </ScatterChart>
-        </ChartContainer>
+
+            <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+
+            <defs>
+              <linearGradient
+                id={`fill-${chartId}`}
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
+                <stop
+                  offset="5%"
+                  stopColor="var(--chart-2)"
+                  stopOpacity={0.8}
+                />
+                <stop
+                  offset="95%"
+                  stopColor="var(--chart-2)"
+                  stopOpacity={0.1}
+                />
+              </linearGradient>
+            </defs>
+
+            <Area
+              dataKey="value"
+              type="natural"
+              fill={`url(#fill-${chartId})`}
+              fillOpacity={0.4}
+              stroke="var(--chart-2)"
+            />
+          </AreaChart>
+        </ChartFrame>
+      );
+    }
+    case 'radar': {
+      const chartData = transformChartData(data);
+      const config = buildChartConfig(data);
+
+      return (
+        <ChartFrame chartId={chartId} config={config} className={className}>
+          <RadarChart
+            accessibilityLayer
+            data={chartData}
+            margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
+          >
+            <ChartTooltip
+              cursor={false}
+              content={<ChartTooltipContent indicator="line" />}
+            />
+
+            <PolarAngleAxis dataKey="label" tickFormatter={formatAxisValue} />
+            <PolarGrid />
+            <Radar dataKey="value" fill="var(--chart-2)" fillOpacity={0.6} />
+          </RadarChart>
+        </ChartFrame>
+      );
+    }
+    case 'radialbar': {
+      const config = buildChartConfig(data);
+      const chartData = transformChartData(data);
+
+      return (
+        <ChartFrame chartId={chartId} config={config} className={className}>
+          <RadialBarChart data={chartData} innerRadius={20} outerRadius={130}>
+            <ChartTooltip
+              content={<ChartTooltipContent indicator="line" nameKey="label" />}
+            />
+
+            <ChartLegend content={<ChartLegendContent nameKey="label" />} />
+
+            <PolarGrid gridType="circle" />
+            <RadialBar dataKey="value" />
+          </RadialBarChart>
+        </ChartFrame>
       );
     }
     default:
       return (
-        <div className="flex h-full min-h-[200px] items-center justify-center text-xs text-muted-foreground">
-          Preview unavailable for {suggestion.chart_type} charts yet.
-        </div>
+        <Empty className="h-full min-h-[400px] w-full">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <ChartPie />
+            </EmptyMedia>
+            <EmptyTitle>Preview unavailable</EmptyTitle>
+            <EmptyDescription>
+              Preview unavailable for {suggestion.chart_type} charts yet.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       );
   }
 }

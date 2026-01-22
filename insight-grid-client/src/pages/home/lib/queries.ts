@@ -4,11 +4,9 @@ import type {
 } from '@/pages/home/lib/validations';
 import {
   barLineAreaChartDataSchema,
-  chartDataSchema,
-  pieChartDataSchema,
   scatterChartDataSchema,
 } from '@/pages/home/lib/validations';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 export type ChartDataRequest = {
   chart_type: AnalysisSuggestion['chart_type'];
@@ -23,20 +21,10 @@ export type ChartDataRequest = {
  */
 const getChartDataSchema = (
   chartType: AnalysisSuggestion['chart_type']
-): z.ZodTypeAny => {
-  switch (chartType) {
-    case 'scatter':
-      return scatterChartDataSchema;
-    case 'pie':
-      return pieChartDataSchema;
-    case 'bar':
-    case 'line':
-    case 'area':
-      return barLineAreaChartDataSchema;
-    default:
-      // Fallback to union schema for unknown types
-      return chartDataSchema;
-  }
+): z.ZodType<ChartData> => {
+  return chartType === 'scatter'
+    ? scatterChartDataSchema
+    : barLineAreaChartDataSchema;
 };
 
 /**

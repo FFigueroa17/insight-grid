@@ -12,7 +12,6 @@ import {
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -21,6 +20,7 @@ import type { AnalysisSuggestion } from '@/pages/home/lib/validations';
 import {
   AreaChart,
   BarChart3,
+  Check,
   Eye,
   HelpCircle,
   LineChart,
@@ -37,6 +37,8 @@ const chartIcons = {
   pie: PieChart,
   scatter: ScatterChart,
   area: AreaChart,
+  radar: AreaChart,
+  radialbar: AreaChart,
 };
 
 interface AnalysisCardProps {
@@ -74,10 +76,19 @@ export function AnalysisCard({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        <p className="line-clamp-4 pr-4 text-xs leading-relaxed text-muted-foreground">
-          {suggestion.insight}
-        </p>
+      <CardContent className="gap-4 flex flex-col justify-between h-full">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <p className="md:line-clamp-5 pr-4 text-xs leading-relaxed text-muted-foreground">
+              {suggestion.insight}
+            </p>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-xs">
+            <p className="text-xs leading-relaxed">
+              {suggestion.insight}
+            </p>
+          </TooltipContent>
+        </Tooltip>
 
         <div className="flex items-center gap-2">
           <Button
@@ -85,7 +96,11 @@ export function AnalysisCard({
             className="flex-1 gap-2 text-xs"
             disabled={isAdded}
           >
-            <Plus className="size-3.5" />
+            {isAdded ? (
+              <Check className="size-3.5" />
+            ) : (
+              <Plus className="size-3.5" />
+            )}
             {isAdded ? 'Added' : 'Add to Dashboard'}
           </Button>
 
@@ -127,26 +142,24 @@ export function AnalysisCard({
             </DialogContent>
           </Dialog>
 
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <HelpCircle className="size-3.5 text-muted-foreground" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-xs">
-                <p className="text-xs">
-                  <strong>Why this chart?</strong> The AI detected patterns in
-                  your {suggestion.parameters.x_axis}
-                  {suggestion.parameters.y_axis
-                    ? ` and ${suggestion.parameters.y_axis}`
-                    : ''}{' '}
-                  columns that are best visualized with a{' '}
-                  {suggestion.chart_type} chart.
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <HelpCircle className="size-3.5 text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              <p className="text-xs">
+                <strong>Why this chart?</strong> The AI detected patterns in
+                your {suggestion.parameters.x_axis}
+                {suggestion.parameters.y_axis
+                  ? ` and ${suggestion.parameters.y_axis}`
+                  : ''}{' '}
+                columns that are best visualized with a {suggestion.chart_type}{' '}
+                chart.
+              </p>
+            </TooltipContent>
+          </Tooltip>
         </div>
       </CardContent>
     </Card>

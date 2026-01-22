@@ -14,6 +14,7 @@ type StepState = {
   file: File | null;
   payload: AnalysisResult;
   errorMessage: string | null;
+  startedAt: number | null;
 };
 
 type Action =
@@ -35,6 +36,7 @@ const initialState: StepState = {
   file: null,
   payload: null,
   errorMessage: null,
+  startedAt: null,
 };
 
 const reducer = (state: StepState, action: Action): StepState => {
@@ -42,19 +44,26 @@ const reducer = (state: StepState, action: Action): StepState => {
     case 'SET_FILE':
       return { ...state, file: action.file };
     case 'START_ANALYSIS':
-      return { ...state, status: 'loading', errorMessage: null };
+      return {
+        ...state,
+        status: 'loading',
+        errorMessage: null,
+        startedAt: Date.now(),
+      };
     case 'ANALYSIS_SUCCESS':
       return {
         ...state,
         status: 'results',
         payload: action.payload,
         errorMessage: null,
+        startedAt: null,
       };
     case 'ANALYSIS_ERROR':
       return {
         ...state,
         status: 'error',
         errorMessage: action.message,
+        startedAt: null,
       };
     case 'RESET':
       return initialState;
@@ -83,7 +92,7 @@ const StepsShell = () => {
 
   return (
     <StepsContext value={value}>
-      <div className="my-20 flex flex-1 flex-col items-center justify-center border-y p-20">
+      <div className="my-8 flex flex-1 flex-col items-center justify-center border-y p-8 sm:my-16 sm:p-16">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={state.status}

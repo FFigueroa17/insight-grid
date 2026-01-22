@@ -10,12 +10,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { ChartPreview } from '@/pages/home/components/chart-preview';
 import {
   AreaChart,
   ArrowDown,
   ArrowUp,
+  BadgeQuestionMark,
   BarChart3,
   Copy,
   LineChart,
@@ -36,6 +42,8 @@ const chartIcons = {
   pie: PieChart,
   scatter: ScatterChart,
   area: AreaChart,
+  radar: AreaChart,
+  radialbar: AreaChart,
 };
 
 const sizeLabels: Record<WidgetSize, string> = {
@@ -84,62 +92,82 @@ export const WidgetCard = ({
           </Badge>
         </div>
 
-        {/* Widget Options */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Widget options">
-              <MoreVertical className="size-3.5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-36">
-            <DropdownMenuRadioGroup
-              value={widget.size}
-              onValueChange={(value) =>
-                setWidgetSize(widget.widgetId, value as WidgetSize)
-              }
-            >
-              <DropdownMenuRadioItem value="sm">
-                <Minimize2 className="size-3.5" />
-                {sizeLabels.sm}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="md">
-                <Square className="size-3.5" />
-                {sizeLabels.md}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="lg">
-                <Maximize2 className="size-3.5" />
-                {sizeLabels.lg}
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={isFirst}
-              onClick={() => moveWidget(index, index - 1)}
-            >
-              <ArrowUp className="size-3.5" />
-              Move Up
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={isLast}
-              onClick={() => moveWidget(index, index + 1)}
-            >
-              <ArrowDown className="size-3.5" />
-              Move Down
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => duplicateWidget(widget.widgetId)}>
-              <Copy className="size-3.5" />
-              Duplicate
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              variant="destructive"
-              onClick={() => removeWidget(widget.widgetId)}
-            >
-              <Trash2 className="size-3.5" />
-              Remove
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex items-center gap-1">
+          {widget.suggestion.insight && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Show insight">
+                  <BadgeQuestionMark className="size-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-sm p-4">
+                {/* Insight */}
+                <p className="text-xs leading-relaxed">
+                  {widget.suggestion.insight}
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {/* Widget Options */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Widget options">
+                <MoreVertical className="size-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-36">
+              <DropdownMenuRadioGroup
+                value={widget.size}
+                onValueChange={(value) =>
+                  setWidgetSize(widget.widgetId, value as WidgetSize)
+                }
+              >
+                <DropdownMenuRadioItem value="sm">
+                  <Minimize2 className="size-3.5" />
+                  {sizeLabels.sm}
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="md">
+                  <Square className="size-3.5" />
+                  {sizeLabels.md}
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="lg">
+                  <Maximize2 className="size-3.5" />
+                  {sizeLabels.lg}
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                disabled={isFirst}
+                onClick={() => moveWidget(index, index - 1)}
+              >
+                <ArrowUp className="size-3.5" />
+                Move Up
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={isLast}
+                onClick={() => moveWidget(index, index + 1)}
+              >
+                <ArrowDown className="size-3.5" />
+                Move Down
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => duplicateWidget(widget.widgetId)}
+              >
+                <Copy className="size-3.5" />
+                Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => removeWidget(widget.widgetId)}
+              >
+                <Trash2 className="size-3.5" />
+                Remove
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </CardHeader>
 
       {/* Chart Preview */}
@@ -153,13 +181,6 @@ export const WidgetCard = ({
           }}
           className="border-none"
         />
-
-        {/* Insight */}
-        {widget.suggestion.insight && (
-          <p className="mt-4 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-            {widget.suggestion.insight}
-          </p>
-        )}
       </CardContent>
     </Card>
   );

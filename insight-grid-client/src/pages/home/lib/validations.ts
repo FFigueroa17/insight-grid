@@ -6,7 +6,15 @@ import { z } from 'zod';
 export const analysisSuggestionSchema = z.object({
   id: z.uuid(),
   title: z.string().min(1),
-  chart_type: z.enum(['bar', 'line', 'pie', 'scatter', 'area']),
+  chart_type: z.enum([
+    'bar',
+    'line',
+    'pie',
+    'scatter',
+    'area',
+    'radar',
+    'radialbar',
+  ]),
   parameters: z.object({
     x_axis: z.string().min(1),
     y_axis: z.string().min(1).optional(),
@@ -39,11 +47,6 @@ export const analysisResponseSchema = z.object({
 /**
  * Zod schema for chart-data responses returned by the chart preview endpoint.
  */
-export const chartSeriesSchema = z.object({
-  name: z.string().min(1),
-  data: z.array(z.number()),
-});
-
 /**
  * Schema for scatter chart data (points with x and y coordinates)
  */
@@ -56,20 +59,13 @@ export const scatterChartDataSchema = z.object({
   ),
 });
 
-/**
- * Schema for pie chart data (labels and values)
- */
-export const pieChartDataSchema = z.object({
-  labels: z.array(z.string()),
-  values: z.array(z.number()),
-});
 
 /**
  * Schema for bar/line/area chart data (labels and series)
  */
 export const barLineAreaChartDataSchema = z.object({
   labels: z.array(z.string()),
-  series: z.array(chartSeriesSchema),
+  values: z.array(z.number()),
 });
 
 /**
@@ -78,7 +74,6 @@ export const barLineAreaChartDataSchema = z.object({
  */
 export const chartDataSchema = z.union([
   scatterChartDataSchema,
-  pieChartDataSchema,
   barLineAreaChartDataSchema,
 ]);
 
@@ -98,6 +93,5 @@ export type AnalysisSuggestion = z.infer<typeof analysisSuggestionSchema>;
  * Inferred TypeScript types for chart preview data.
  */
 export type ScatterChartData = z.infer<typeof scatterChartDataSchema>;
-export type PieChartData = z.infer<typeof pieChartDataSchema>;
-export type BarLineAreaChartData = z.infer<typeof barLineAreaChartDataSchema>;
+export type PieBarLineAreaChartData = z.infer<typeof barLineAreaChartDataSchema>;
 export type ChartData = z.infer<typeof chartDataSchema>;

@@ -1,8 +1,7 @@
 import type { ChartConfig } from '@/components/ui/chart';
 import type {
-  BarLineAreaChartData,
   ChartData,
-  PieChartData,
+  PieBarLineAreaChartData,
   ScatterChartData,
 } from '@/pages/home/lib/validations';
 
@@ -16,19 +15,122 @@ export const isScatterChartData = (
 };
 
 /**
- * Type guard to check if chart data is for pie chart
- */
-export const isPieChartData = (data: ChartData): data is PieChartData => {
-  return 'labels' in data && 'values' in data && !('series' in data);
-};
-
-/**
  * Type guard to check if chart data is for bar/line/area chart
  */
-export const isBarLineAreaChartData = (
+export const isPieBarLineAreaChartData = (
   data: ChartData
-): data is BarLineAreaChartData => {
-  return 'labels' in data && 'series' in data;
+): data is PieBarLineAreaChartData => {
+  return 'labels' in data && 'values' in data;
+};
+
+const formatCurrencyValue = (value: number, hasDecimals: boolean) => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: hasDecimals ? 2 : 0,
+  }).format(value);
+};
+
+const formatTitleCase = (value: string) => {
+  return value
+    .split(' ')
+    .map((word) => (word ? `${word[0].toUpperCase()}${word.slice(1)}` : word))
+    .join(' ');
+};
+
+const parseMonthDate = (value: string) => {
+  const match = /^(\d{4})-(\d{2})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (
+    !Number.isFinite(year) ||
+    !Number.isFinite(month) ||
+    month < 1 ||
+    month > 12
+  ) {
+    return null;
+  }
+
+  return new Date(Date.UTC(year, month - 1, 1));
+};
+
+const parseFullDate = (value: string) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const parseNumericValue = (value: string) => {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  const numericPattern = /^-?\d{1,3}(,\d{3})*(\.\d+)?$|^-?\d+(\.\d+)?$/;
+  if (!numericPattern.test(trimmed)) {
+    return null;
+  }
+
+  const normalized = trimmed.replace(/,/g, '');
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+export const formatAxisValue = (value: string | number) => {
+  if (value === null || value === undefined) {
+    return '';
+  }
+
+  if (typeof value === 'number') {
+    return Number.isFinite(value)
+      ? formatCurrencyValue(value, !Number.isInteger(value))
+      : `${value}`;
+  }
+
+  if (typeof value !== 'string') {
+    return String(value);
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return value;
+  }
+
+  const monthDate = parseMonthDate(trimmed);
+  if (monthDate) {
+    return monthDate.toLocaleDateString('en-US', {
+      month: 'short',
+    });
+  }
+
+  const fullDate = parseFullDate(trimmed);
+  if (fullDate) {
+    return fullDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  const numericValue = parseNumericValue(trimmed);
+  if (numericValue !== null) {
+    const hasDecimals = trimmed.includes('.');
+    return formatCurrencyValue(numericValue, hasDecimals);
+  }
+
+  return formatTitleCase(trimmed);
 };
 
 /**
@@ -42,23 +144,6 @@ export const isBarLineAreaChartData = (
 export const transformChartData = (
   data: ChartData
 ): Array<Record<string, number | string>> => {
-  if (isBarLineAreaChartData(data)) {
-    return data.labels.map((label, index) => {
-      const row: Record<string, number | string> = { label };
-      data.series.forEach((series) => {
-        row[series.name] = series.data[index] ?? 0;
-      });
-      return row;
-    });
-  }
-
-  if (isPieChartData(data)) {
-    return data.labels.map((label, index) => ({
-      label,
-      value: data.values[index] ?? 0,
-    }));
-  }
-
   if (isScatterChartData(data)) {
     return data.points.map((point) => ({
       x: point.x,
@@ -66,8 +151,11 @@ export const transformChartData = (
     }));
   }
 
-  // Fallback for unknown types
-  return [];
+  return data.labels.map((label, index) => ({
+    label,
+    value: data.values[index] ?? 0,
+    fill: `var(--chart-${(index % 5) + 1})`,
+  }));
 };
 
 /**
@@ -80,43 +168,26 @@ export const transformChartData = (
  * @returns A ChartConfig object mapping series names to their configuration
  */
 export const buildChartConfig = (data: ChartData): ChartConfig => {
-  if (isBarLineAreaChartData(data)) {
-    return data.series.reduce<ChartConfig>((config, series, index) => {
-      const colorIndex = (index % 5) + 1;
-      config[series.name] = {
-        label: series.name,
-        color: `var(--chart-${colorIndex})`,
+  if (isPieBarLineAreaChartData(data)) {
+    return data.labels.reduce<ChartConfig>((config, label, index) => {
+      config[label] = {
+        label,
+        color: `var(--chart-${(index % 5) + 1})`,
       };
       return config;
     }, {});
   }
 
-  if (isPieChartData(data)) {
-    // For pie charts, we typically use a single series with the name "value"
-    return {
-      value: {
-        label: 'Value',
-        color: 'var(--chart-1)',
-      },
-    };
-  }
-
-  if (isScatterChartData(data)) {
-    // For scatter charts, we use x and y
-    return {
-      x: {
-        label: 'X',
-        color: 'var(--chart-1)',
-      },
-      y: {
-        label: 'Y',
-        color: 'var(--chart-2)',
-      },
-    };
-  }
-
-  // Fallback for unknown types
-  return {};
+  return {
+    x: {
+      label: 'X',
+      color: 'var(--chart-1)',
+    },
+    y: {
+      label: 'Y',
+      color: 'var(--chart-2)',
+    },
+  };
 };
 
 /**

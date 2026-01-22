@@ -1,7 +1,14 @@
 export interface Suggestion {
   id: string;
   title: string;
-  chart_type: 'bar' | 'line' | 'pie' | 'scatter' | 'area';
+  chart_type:
+    | 'bar'
+    | 'line'
+    | 'pie'
+    | 'scatter'
+    | 'area'
+    | 'radar'
+    | 'radialbar';
   parameters: {
     x_axis: string;
     y_axis: string;
