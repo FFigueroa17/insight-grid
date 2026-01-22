@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useSteps } from '@/pages/home/components/steps-shell';
+import { useSteps } from '@/pages/home/components/steps/steps-shell';
 import { useAnalyzeMutation } from '@/pages/home/hooks/use-analyze-mutation';
 import {
   ArrowRight,
@@ -21,7 +21,7 @@ import { useState } from 'react';
 export const ExampleDatasetModal = () => {
   const [open, setOpen] = useState(false);
   const { dispatch } = useSteps();
-  
+
   const analyzeMutation = useAnalyzeMutation();
 
   const handleDatasetLoadExample = async () => {

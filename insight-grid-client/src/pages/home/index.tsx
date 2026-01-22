@@ -1,4 +1,4 @@
-import { StepsShell } from '@/pages/home/components/steps-shell';
+import { StepsShell } from '@/pages/home/components/steps/steps-shell';
 
 const Home = () => {
   return (

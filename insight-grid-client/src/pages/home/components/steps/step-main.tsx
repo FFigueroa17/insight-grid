@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { AppStepsReview } from '@/pages/home/components/app-steps-review';
 import { ExampleDatasetModal } from '@/pages/home/components/example-dataset-modal';
-import { useSteps } from '@/pages/home/components/steps-shell';
+import { useSteps } from '@/pages/home/components/steps/steps-shell';
 import { useAnalyzeMutation } from '@/pages/home/hooks/use-analyze-mutation';
 import { FileSpreadsheet, SparklesIcon, Weight } from 'lucide-react';
 

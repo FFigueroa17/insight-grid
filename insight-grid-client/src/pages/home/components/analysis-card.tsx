@@ -42,9 +42,14 @@ const chartIcons = {
 interface AnalysisCardProps {
   datasetId: string;
   suggestion: AnalysisSuggestion;
+  isAdded: boolean;
 }
 
-export function AnalysisCard({ datasetId, suggestion }: AnalysisCardProps) {
+export function AnalysisCard({
+  datasetId,
+  suggestion,
+  isAdded,
+}: AnalysisCardProps) {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const { addWidget } = useDashboard();
   const Icon = chartIcons[suggestion.chart_type];
@@ -53,8 +58,8 @@ export function AnalysisCard({ datasetId, suggestion }: AnalysisCardProps) {
     <Card
       className={cn(
         'group relative overflow-hidden transition-all duration-200',
-        'border-border hover:border-foreground/30'
-        // isAdded && 'border-foreground bg-secondary'
+        'border-border hover:border-foreground/30',
+        isAdded && 'border-foreground bg-secondary'
       )}
     >
       <CardHeader className="pb-2">
@@ -78,10 +83,10 @@ export function AnalysisCard({ datasetId, suggestion }: AnalysisCardProps) {
           <Button
             onClick={() => addWidget(datasetId, suggestion)}
             className="flex-1 gap-2 text-xs"
+            disabled={isAdded}
           >
             <Plus className="size-3.5" />
-            {/* {isAdded ? 'Added' : 'Add to Dashboard'} */}
-            Add to Dashboard
+            {isAdded ? 'Added' : 'Add to Dashboard'}
           </Button>
 
           <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>

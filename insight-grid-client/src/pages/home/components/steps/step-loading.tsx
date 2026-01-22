@@ -1,7 +1,7 @@
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { useSteps } from '@/pages/home/components/steps-shell';
+import { useSteps } from '@/pages/home/components/steps/steps-shell';
 import { BarChartBig, Brain, Check, Lightbulb, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 

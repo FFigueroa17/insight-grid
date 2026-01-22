@@ -2,12 +2,16 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AnalysisCard } from '@/pages/home/components/analysis-card';
 import { DatasetSummary } from '@/pages/home/components/dataset-summary';
-import { useSteps } from '@/pages/home/components/steps-shell';
+import { useSteps } from '@/pages/home/components/steps/steps-shell';
 import { DashboardCanvas } from '@/pages/home/dashboard/dashboard-canvas';
 import type { DashboardTab } from '@/pages/home/dashboard/dashboard-context';
-import { DashboardProvider, useDashboard } from '@/pages/home/dashboard/dashboard-context';
+import {
+  DashboardProvider,
+  useDashboard,
+} from '@/pages/home/dashboard/dashboard-context';
 import type { AnalysisResponse } from '@/pages/home/lib/validations';
 import { ArrowLeft, LayoutDashboard, Sparkles } from 'lucide-react';
+import { useMemo } from 'react';
 
 export const StepResults = () => {
   const { dispatch, state } = useSteps();
@@ -37,7 +41,12 @@ const StepResultsContent = ({
   fileName,
   onReset,
 }: StepResultsContentProps) => {
-  const { activeTab, setActiveTab } = useDashboard();
+  const { activeTab, setActiveTab, widgets } = useDashboard();
+
+  const addedSuggestionIds = useMemo(
+    () => new Set(widgets.map((w) => w.suggestion.id)),
+    [widgets]
+  );
 
   const handleTabChange = (value: string) => {
     setActiveTab(value as DashboardTab);
@@ -73,7 +82,7 @@ const StepResultsContent = ({
       <Tabs
         value={activeTab}
         onValueChange={handleTabChange}
-        className="space-y-6 min-w-full"
+        className="min-w-full space-y-6"
       >
         <TabsList className="border border-border">
           <TabsTrigger
@@ -100,6 +109,7 @@ const StepResultsContent = ({
                 key={suggestion.id}
                 datasetId={payload.dataset_id}
                 suggestion={suggestion}
+                isAdded={addedSuggestionIds.has(suggestion.id)}
               />
             ))}
           </div>
