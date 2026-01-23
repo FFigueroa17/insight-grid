@@ -24,7 +24,6 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 # Copy application code
 COPY app /app/app
 RUN mkdir -p /app/storage/datasets
-COPY storage /app/storage
 
 # Expose the API port
 EXPOSE 8000
