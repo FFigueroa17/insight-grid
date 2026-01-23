@@ -71,11 +71,12 @@ export const StepLoading = () => {
 
     const updateProgress = () => {
       const elapsed = Date.now() - startedAt;
+      const boundedElapsed = Math.min(elapsed, totalDuration);
       const cycleElapsed =
         totalDuration > 0 ? elapsed % totalDuration : 0;
       const visualProgress = Math.min(
         95,
-        (cycleElapsed / totalDuration) * 95
+        (boundedElapsed / totalDuration) * 95
       );
 
       const completed = stepBoundaries.reduce<number[]>(
