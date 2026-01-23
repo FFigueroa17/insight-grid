@@ -59,7 +59,10 @@ Optional environment variables (defaults are defined in `app/core/config.py`):
 - `AI_MODE=mock` to use mock AI responses (default)
 - `AI_MODE=llm` and `OPENAI_API_KEY=...` to enable OpenAI calls
 - `CORS_ORIGINS=http://localhost:5173`
-- `clean=true` on `/datasets/analyze` to apply a light data-cleaning pass
+
+Optional query params on `/datasets/analyze`:
+- `include_details=true` to return the full profile
+- `clean=true` to apply a light data-cleaning pass
 
 ### Frontend
 ```bash
@@ -68,7 +71,7 @@ pnpm install
 pnpm dev
 ```
 
-The client runs on `http://localhost:5173` and expects the API at `http://localhost:8000`.
+The client runs on `http://localhost:5173`. Set `VITE_API_URL=http://localhost:8000/api/v1` to target the API.
 
 ## Technical decisions
 - **React + Vite + TypeScript** for fast iteration, type-safe UI work, and a low-friction dev loop that keeps feedback tight while building UI-heavy flows.

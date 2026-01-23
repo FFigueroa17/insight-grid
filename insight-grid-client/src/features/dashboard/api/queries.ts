@@ -83,8 +83,8 @@ export const fetchChartData = async (
   const schema = getChartDataSchema(request.chart_type);
   const parsed = schema.safeParse(data);
 
-  // Wait for 1 seconds
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  // Wait for 1.5 seconds
+  // await new Promise((resolve) => setTimeout(resolve, 1500));
 
   if (!parsed.success) {
     console.error(parsed.error.issues);
