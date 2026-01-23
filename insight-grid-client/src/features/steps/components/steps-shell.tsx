@@ -2,8 +2,15 @@ import type { AnalysisResponse } from '@/features/dashboard/lib/validations';
 import { StepLoading } from '@/features/steps/components/step-loading';
 import { StepMain } from '@/features/steps/components/step-main';
 import { StepResults } from '@/features/steps/components/step-results';
+import { StepsError } from '@/features/steps/components/steps-error';
 import { AnimatePresence, motion } from 'motion/react';
-import { createContext, use, useMemo, useReducer, type Dispatch } from 'react';
+import {
+  createContext,
+  use,
+  useMemo,
+  useReducer,
+  type Dispatch,
+} from 'react';
 
 type AnalysisResult = AnalysisResponse | null;
 
@@ -79,7 +86,7 @@ const StepContent = ({ state }: { state: StepState }) => {
     case 'results':
       return <StepResults />;
     case 'error':
-      return <StepMain />;
+      return <StepsError />;
     case 'main':
     default:
       return <StepMain />;
@@ -92,7 +99,7 @@ const StepsShell = () => {
 
   return (
     <StepsContext value={value}>
-      <div className="my-8 flex flex-1 flex-col items-center justify-center border-y p-8 sm:my-16 sm:p-16">
+      <div className="my-8 flex w-full flex-1 flex-col items-center justify-center border-y px-6 py-8 sm:my-16 sm:p-16">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={state.status}
