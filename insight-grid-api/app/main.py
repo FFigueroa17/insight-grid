@@ -37,5 +37,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/health")
+async def health_check() -> dict[str, str]:
+    """Simple liveness probe for deployment checks."""
+    return {"status": "ok"}
+
 app.include_router(datasets_router, prefix="/api/v1")
 app.include_router(charts_router, prefix="/api/v1")

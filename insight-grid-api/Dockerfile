@@ -29,4 +29,4 @@ COPY storage /app/storage
 EXPOSE 8000
 
 # Default command to run the API
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "fastapi run --host 0.0.0.0 --port ${PORT:-8000} app/main.py"]
