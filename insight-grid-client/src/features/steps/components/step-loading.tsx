@@ -12,9 +12,23 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 const analyzingSteps = [
-  { icon: Brain, text: 'Reading dataset structure', duration: 5000 },
-  { icon: BarChartBig, text: 'Detecting patterns & trends', duration: 3000 },
-  { icon: Lightbulb, text: 'Generating visualizations', duration: 2500 },
+  { icon: Brain, text: 'Reading dataset structure', duration: 4500 },
+  { icon: Blocks, text: 'Validating data quality', duration: 3500 },
+  {
+    icon: BarChartBig,
+    text: 'Detecting patterns & trends',
+    duration: 3000,
+  },
+  {
+    icon: Lightbulb,
+    text: 'Generating visualizations',
+    duration: 3000,
+  },
+  {
+    icon: Sparkles,
+    text: 'Composing dashboard layout',
+    duration: 3500,
+  },
   { icon: Sparkles, text: 'Crafting insights', duration: 4500 },
 ];
 
@@ -57,15 +71,16 @@ export const StepLoading = () => {
 
     const updateProgress = () => {
       const elapsed = Date.now() - startedAt;
-      const boundedElapsed = Math.min(elapsed, totalDuration);
+      const cycleElapsed =
+        totalDuration > 0 ? elapsed % totalDuration : 0;
       const visualProgress = Math.min(
         95,
-        (boundedElapsed / totalDuration) * 95
+        (cycleElapsed / totalDuration) * 95
       );
 
       const completed = stepBoundaries.reduce<number[]>(
         (acc, boundary, index) => {
-          if (elapsed >= boundary) acc.push(index);
+          if (cycleElapsed >= boundary) acc.push(index);
           return acc;
         },
         []
@@ -73,7 +88,9 @@ export const StepLoading = () => {
 
       setProgress(visualProgress);
       setCompletedSteps(completed);
-      setCurrentStep(Math.min(completed.length, analyzingSteps.length - 1));
+      setCurrentStep(
+        Math.min(completed.length, analyzingSteps.length - 1)
+      );
     };
 
     const kickoffTimeout = window.setTimeout(updateProgress, 0);
@@ -149,7 +166,9 @@ export const StepLoading = () => {
                     'text-[11px] font-medium transition-all duration-300',
                     isCompleted && 'text-muted-foreground',
                     isActive && 'text-foreground',
-                    !isCompleted && !isActive && 'text-muted-foreground'
+                    !isCompleted &&
+                      !isActive &&
+                      'text-muted-foreground'
                   )}
                 >
                   {step.text}
