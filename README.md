@@ -1,5 +1,7 @@
 # Insight Grid
 
+<img width="1200" height="600" alt="Insight Grid app UI showing dataset profiling and chart exploration overview" src="https://github.com/user-attachments/assets/a005f557-5129-4bb6-b457-212407c0ed68" />
+
 Note: This project is intended to present my abilities as part of an interview assessment.
 
 ## Project structure
