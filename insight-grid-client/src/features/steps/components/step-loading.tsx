@@ -12,24 +12,24 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 const analyzingSteps = [
-  { icon: Brain, text: 'Reading dataset structure', duration: 4500 },
-  { icon: Blocks, text: 'Validating data quality', duration: 3500 },
+  { icon: Brain, text: 'Reading dataset structure', duration: 4000 },
+  { icon: Blocks, text: 'Validating data quality', duration: 2600 },
   {
     icon: BarChartBig,
     text: 'Detecting patterns & trends',
-    duration: 3000,
+    duration: 4800,
   },
   {
     icon: Lightbulb,
     text: 'Generating visualizations',
-    duration: 3000,
+    duration: 3800,
   },
   {
     icon: Sparkles,
     text: 'Composing dashboard layout',
-    duration: 3500,
+    duration: 2700,
   },
-  { icon: Sparkles, text: 'Crafting insights', duration: 4500 },
+  { icon: Sparkles, text: 'Crafting insights', duration: 3100 },
 ];
 
 export const StepLoading = () => {
@@ -104,7 +104,7 @@ export const StepLoading = () => {
   }, [state.status, state.startedAt, stepBoundaries, totalDuration]);
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center py-20">
+    <div className="flex w-full flex-1 flex-col items-center justify-center">
       <div className="flex w-full max-w-3xl flex-col items-center justify-center px-8 py-12 text-center">
         <div className="relative mb-8">
           {/* Loading animation */}

@@ -62,7 +62,12 @@ interface ChartFrameProps {
   children: ComponentProps<typeof ChartContainer>['children'];
 }
 
-function ChartFrame({ chartId, config, className, children }: ChartFrameProps) {
+function ChartFrame({
+  chartId,
+  config,
+  className,
+  children,
+}: ChartFrameProps) {
   return (
     <ChartContainer
       id={chartId}
@@ -77,7 +82,10 @@ function ChartFrame({ chartId, config, className, children }: ChartFrameProps) {
   );
 }
 
-export function ChartPreview({ chartData, className }: ChartPreviewProps) {
+export function ChartPreview({
+  chartData,
+  className,
+}: ChartPreviewProps) {
   const { chartId, datasetId, suggestion, enabled } = chartData;
   const { data, isLoading, isError } = useChartData({
     datasetId,
@@ -86,12 +94,14 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
   });
 
   if (isLoading) {
-    return <Skeleton className="h-full min-h-[400px] w-full" />;
+    return (
+      <Skeleton className="h-full min-h-[250px] w-full sm:min-h-[400px]" />
+    );
   }
 
   if (isError) {
     return (
-      <Empty className="h-full min-h-[400px] w-full">
+      <Empty className="h-full min-h-[250px] w-full sm:min-h-[400px]">
         <EmptyHeader>
           <EmptyMedia variant="icon-error">
             <TriangleAlert />
@@ -107,15 +117,15 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
 
   if (!data) {
     return (
-      <Empty className="h-full min-h-[400px] w-full">
+      <Empty className="h-full min-h-[250px] w-full sm:min-h-[400px]">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <ChartArea />
           </EmptyMedia>
           <EmptyTitle>No data available</EmptyTitle>
           <EmptyDescription>
-            No data found for this chart. Please try again with different
-            parameters.
+            No data found for this chart. Please try again with
+            different parameters.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -128,7 +138,11 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
       const config = buildChartConfig(data);
 
       return (
-        <ChartFrame chartId={chartId} config={config} className={className}>
+        <ChartFrame
+          chartId={chartId}
+          config={config}
+          className={className}
+        >
           <BarChart
             data={chartData}
             margin={{ top: 0, right: 40, left: -10, bottom: 20 }}
@@ -146,9 +160,15 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
               tickFormatter={formatAxisValue}
             />
 
-            <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+            <ChartTooltip
+              content={<ChartTooltipContent indicator="line" />}
+            />
 
-            <Bar dataKey="value" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
+            <Bar
+              dataKey="value"
+              fill="var(--chart-2)"
+              radius={[4, 4, 0, 0]}
+            />
           </BarChart>
         </ChartFrame>
       );
@@ -158,7 +178,11 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
       const config = buildChartConfig(data);
 
       return (
-        <ChartFrame chartId={chartId} config={config} className={className}>
+        <ChartFrame
+          chartId={chartId}
+          config={config}
+          className={className}
+        >
           <LineChart
             data={chartData}
             margin={{ top: 0, right: 40, left: -10, bottom: 20 }}
@@ -177,7 +201,9 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
               tickFormatter={formatAxisValue}
             />
 
-            <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+            <ChartTooltip
+              content={<ChartTooltipContent indicator="line" />}
+            />
 
             <Line
               dataKey="value"
@@ -195,14 +221,30 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
       const config = buildChartConfig(data);
 
       return (
-        <ChartFrame chartId={chartId} config={config} className={className}>
+        <ChartFrame
+          chartId={chartId}
+          config={config}
+          className={className}
+        >
           <PieChart>
             <ChartTooltip
-              content={<ChartTooltipContent indicator="line" nameKey="label" />}
+              content={
+                <ChartTooltipContent
+                  indicator="line"
+                  nameKey="label"
+                />
+              }
             />
-            <ChartLegend content={<ChartLegendContent nameKey="label" />} />
+            <ChartLegend
+              content={<ChartLegendContent nameKey="label" />}
+            />
 
-            <Pie data={chartData} dataKey="value" nameKey="label" label />
+            <Pie
+              data={chartData}
+              dataKey="value"
+              nameKey="label"
+              label
+            />
           </PieChart>
         </ChartFrame>
       );
@@ -212,15 +254,30 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
       const config = buildChartConfig(data);
 
       return (
-        <ChartFrame chartId={chartId} config={config} className={className}>
-          <ScatterChart margin={{ top: 0, right: 40, left: -10, bottom: 20 }}>
+        <ChartFrame
+          chartId={chartId}
+          config={config}
+          className={className}
+        >
+          <ScatterChart
+            margin={{ top: 0, right: 40, left: -10, bottom: 20 }}
+          >
             <CartesianGrid />
             <XAxis dataKey="x" type="number" tickLine={false} />
-            <YAxis dataKey="y" type="number" tickLine={false} width={64} />
+            <YAxis
+              dataKey="y"
+              type="number"
+              tickLine={false}
+              width={64}
+            />
 
             <ChartTooltip content={<ChartTooltipContent />} />
 
-            <Scatter data={chartData} dataKey="x" fill="var(--chart-2)" />
+            <Scatter
+              data={chartData}
+              dataKey="x"
+              fill="var(--chart-2)"
+            />
           </ScatterChart>
         </ChartFrame>
       );
@@ -230,7 +287,11 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
       const config = buildChartConfig(data);
 
       return (
-        <ChartFrame chartId={chartId} config={config} className={className}>
+        <ChartFrame
+          chartId={chartId}
+          config={config}
+          className={className}
+        >
           <AreaChart
             accessibilityLayer
             data={chartData}
@@ -251,7 +312,9 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
               tickFormatter={formatAxisValue}
             />
 
-            <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+            <ChartTooltip
+              content={<ChartTooltipContent indicator="line" />}
+            />
 
             <defs>
               <linearGradient
@@ -290,7 +353,11 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
       const config = buildChartConfig(data);
 
       return (
-        <ChartFrame chartId={chartId} config={config} className={className}>
+        <ChartFrame
+          chartId={chartId}
+          config={config}
+          className={className}
+        >
           <RadarChart
             accessibilityLayer
             data={chartData}
@@ -301,9 +368,16 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
               content={<ChartTooltipContent indicator="line" />}
             />
 
-            <PolarAngleAxis dataKey="label" tickFormatter={formatAxisValue} />
+            <PolarAngleAxis
+              dataKey="label"
+              tickFormatter={formatAxisValue}
+            />
             <PolarGrid />
-            <Radar dataKey="value" fill="var(--chart-2)" fillOpacity={0.6} />
+            <Radar
+              dataKey="value"
+              fill="var(--chart-2)"
+              fillOpacity={0.6}
+            />
           </RadarChart>
         </ChartFrame>
       );
@@ -313,13 +387,28 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
       const chartData = transformChartData(data);
 
       return (
-        <ChartFrame chartId={chartId} config={config} className={className}>
-          <RadialBarChart data={chartData} innerRadius={20} outerRadius={130}>
+        <ChartFrame
+          chartId={chartId}
+          config={config}
+          className={className}
+        >
+          <RadialBarChart
+            data={chartData}
+            innerRadius={20}
+            outerRadius={130}
+          >
             <ChartTooltip
-              content={<ChartTooltipContent indicator="line" nameKey="label" />}
+              content={
+                <ChartTooltipContent
+                  indicator="line"
+                  nameKey="label"
+                />
+              }
             />
 
-            <ChartLegend content={<ChartLegendContent nameKey="label" />} />
+            <ChartLegend
+              content={<ChartLegendContent nameKey="label" />}
+            />
 
             <PolarGrid gridType="circle" />
             <RadialBar dataKey="value" />
@@ -329,14 +418,15 @@ export function ChartPreview({ chartData, className }: ChartPreviewProps) {
     }
     default:
       return (
-        <Empty className="h-full min-h-[400px] w-full">
+        <Empty className="h-full min-h-[250px] w-full sm:min-h-[400px]">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <ChartPie />
             </EmptyMedia>
             <EmptyTitle>Preview unavailable</EmptyTitle>
             <EmptyDescription>
-              Preview unavailable for {suggestion.chart_type} charts yet.
+              Preview unavailable for {suggestion.chart_type} charts
+              yet.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

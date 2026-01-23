@@ -19,6 +19,9 @@ export const analysisSuggestionSchema = z.object({
     x_axis: z.string().min(1),
     y_axis: z.string().min(1).optional(),
     aggregation: z.string().min(1).optional(),
+    sort: z.string().min(1).optional().nullable(),
+    order_by: z.string().min(1).optional().nullable(),
+    limit: z.number().int().nonnegative().optional().nullable(),
   }),
   insight: z.string().min(1),
 });

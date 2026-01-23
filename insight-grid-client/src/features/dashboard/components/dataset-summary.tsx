@@ -1,9 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { ResponsiveTooltip } from '@/components/ui/responsive-tooltip';
 import type { AnalysisResponse } from '@/features/dashboard/lib/validations';
 import { Columns3, FileSpreadsheet, Table } from 'lucide-react';
 
@@ -20,10 +16,10 @@ export const DatasetSummary = ({ summary }: Props) => {
   const { columns, fileName, rowCount, columnCount } = summary;
 
   return (
-    <div className="flex w-fit flex-col justify-center gap-3 self-start border border-border bg-card px-4 py-3 sm:flex-row sm:items-center">
+    <div className="flex w-full flex-col justify-center gap-3 self-start border border-border bg-card px-4 py-3 sm:w-fit sm:flex-row sm:items-center">
       <div className="flex min-w-0 items-center gap-2 rounded-xs bg-muted-foreground/10 px-2 py-1">
         <FileSpreadsheet className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="truncate text-xs font-light tracking-wider uppercase">
+        <span className="truncate text-xs font-light tracking-wider text-wrap uppercase">
           {fileName ?? 'uploaded_dataset.csv'}
         </span>
       </div>
@@ -65,27 +61,29 @@ export const DatasetSummary = ({ summary }: Props) => {
         ))}
 
         {columns.length > 6 && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge
-                variant="secondary"
-                className="h-5 cursor-pointer border border-border px-1.5 py-0 text-xs font-normal"
-              >
-                +{columns.length - 6}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent className="flex max-w-xs flex-wrap gap-1 p-4">
-              {columns.slice(6).map((col) => (
-                <Badge
-                  key={col.name}
-                  variant="secondary"
-                  className="h-5 border border-border px-1.5 py-0 text-xs font-normal"
-                >
-                  {col.name}
-                </Badge>
-              ))}
-            </TooltipContent>
-          </Tooltip>
+          <ResponsiveTooltip
+            content={
+              <>
+                {columns.slice(6).map((col) => (
+                  <Badge
+                    key={col.name}
+                    variant="secondary"
+                    className="h-5 border border-border px-1.5 py-0 text-xs font-normal"
+                  >
+                    {col.name}
+                  </Badge>
+                ))}
+              </>
+            }
+            className="flex max-w-xs flex-wrap gap-1 p-4"
+          >
+            <Badge
+              variant="secondary"
+              className="h-5 cursor-pointer border border-border px-1.5 py-0 text-xs font-normal"
+            >
+              +{columns.length - 6}
+            </Badge>
+          </ResponsiveTooltip>
         )}
       </div>
     </div>

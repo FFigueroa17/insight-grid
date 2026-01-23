@@ -47,9 +47,20 @@ export const fetchChartData = async (
     chart_type: request.chart_type,
     parameters: {
       x_axis: request.parameters.x_axis,
-      ...(request.parameters.y_axis && { y_axis: request.parameters.y_axis }),
+      ...(request.parameters.y_axis && {
+        y_axis: request.parameters.y_axis,
+      }),
       ...(request.parameters.aggregation && {
         aggregation: request.parameters.aggregation,
+      }),
+      ...(request.parameters.sort && {
+        sort: request.parameters.sort,
+      }),
+      ...(request.parameters.order_by && {
+        order_by: request.parameters.order_by,
+      }),
+      ...(request.parameters.limit && {
+        limit: request.parameters.limit,
       }),
     },
   };

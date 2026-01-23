@@ -53,7 +53,7 @@ const StepResultsContent = ({
   };
 
   return (
-    <div className="flex w-full flex-col items-center justify-start gap-6">
+    <div className="flex w-full flex-col items-center justify-start gap-6 w-full">
       {/* Header with Back Button */}
       <div className="flex w-full items-center justify-between border-b border-border pb-6">
         <div className="flex flex-col items-start justify-start gap-2">

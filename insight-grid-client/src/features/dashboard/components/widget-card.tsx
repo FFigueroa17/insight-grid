@@ -1,6 +1,11 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,11 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { ResponsiveTooltip } from '@/components/ui/responsive-tooltip';
 import { ChartPreview } from '@/features/dashboard/components/chart-preview';
 import { cn } from '@/lib/utils';
 import {
@@ -33,7 +34,10 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
-import type { DashboardWidget, WidgetSize } from './dashboard-context';
+import type {
+  DashboardWidget,
+  WidgetSize,
+} from './dashboard-context';
 import { useDashboard } from './dashboard-context';
 
 const chartIcons = {
@@ -94,25 +98,32 @@ export const WidgetCard = ({
 
         <div className="flex items-center gap-1">
           {widget.suggestion.insight && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Show insight">
-                  <BadgeQuestionMark className="size-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-sm p-4">
-                {/* Insight */}
+            <ResponsiveTooltip
+              content={
                 <p className="text-xs leading-relaxed">
                   {widget.suggestion.insight}
                 </p>
-              </TooltipContent>
-            </Tooltip>
+              }
+              className="w-auto max-w-sm p-4"
+            >
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Show insight"
+              >
+                <BadgeQuestionMark className="size-3.5" />
+              </Button>
+            </ResponsiveTooltip>
           )}
 
           {/* Widget Options */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Widget options">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Widget options"
+              >
                 <MoreVertical className="size-3.5" />
               </Button>
             </DropdownMenuTrigger>
@@ -171,7 +182,7 @@ export const WidgetCard = ({
       </CardHeader>
 
       {/* Chart Preview */}
-      <CardContent className="flex-1">
+      <CardContent className="no-scrollbar flex-1 overflow-x-auto overflow-y-hidden relative">
         <ChartPreview
           chartData={{
             chartId: `dashboard-${widget.widgetId}`,
@@ -179,7 +190,7 @@ export const WidgetCard = ({
             suggestion: widget.suggestion,
             enabled: activeTab === 'dashboard',
           }}
-          className="border-none"
+          className="w-[160%] sm:w-full border-none"
         />
       </CardContent>
     </Card>
