@@ -89,7 +89,9 @@ export const fetchChartData = async (
   if (!parsed.success) {
     console.error(parsed.error.issues);
     throw new Error(
-      `Invalid chart data response: ${parsed.error.issues.map((issue) => issue.message).join(', ')}`
+      `The server returned an invalid chart data response: ${parsed.error.issues
+        .map((issue) => issue.message)
+        .join('; ')}. Please contact support or try again.`
     );
   }
 

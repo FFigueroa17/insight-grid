@@ -24,6 +24,19 @@ export const isPieBarLineAreaChartData = (
 };
 
 const formatCurrencyValue = (value: number, hasDecimals: boolean) => {
+  const absValue = Math.abs(value);
+
+  // For values >= $10,000, use compact notation (K, M, B)
+  if (absValue >= 10000) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      notation: 'compact',
+      maximumFractionDigits: 2,
+    }).format(value);
+  }
+
+  // For values < $10,000, format normally
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
@@ -35,7 +48,9 @@ const formatCurrencyValue = (value: number, hasDecimals: boolean) => {
 const formatTitleCase = (value: string) => {
   return value
     .split(' ')
-    .map((word) => (word ? `${word[0].toUpperCase()}${word.slice(1)}` : word))
+    .map((word) =>
+      word ? `${word[0].toUpperCase()}${word.slice(1)}` : word
+    )
     .join(' ');
 };
 
@@ -79,7 +94,8 @@ const parseNumericValue = (value: string) => {
     return null;
   }
 
-  const numericPattern = /^-?\d{1,3}(,\d{3})*(\.\d+)?$|^-?\d+(\.\d+)?$/;
+  const numericPattern =
+    /^-?\d{1,3}(,\d{3})*(\.\d+)?$|^-?\d+(\.\d+)?$/;
   if (!numericPattern.test(trimmed)) {
     return null;
   }

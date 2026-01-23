@@ -33,10 +33,11 @@ export const analyzeDatasetFile = async (file: File) => {
   const parsed = analysisResponseSchema.safeParse(data);
 
   if (!parsed.success) {
+    console.error(parsed.error.issues);
     throw new Error(
-      `Invalid analyze response: ${parsed.error.issues
+      `The server returned an invalid chart data response: ${parsed.error.issues
         .map((issue) => issue.message)
-        .join(', ')}`
+        .join('; ')}. Please contact support or try again.`
     );
   }
 

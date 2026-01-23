@@ -17,8 +17,8 @@ export const analysisSuggestionSchema = z.object({
   ]),
   parameters: z.object({
     x_axis: z.string().min(1),
-    y_axis: z.string().min(1).optional(),
-    aggregation: z.string().min(1).optional(),
+    y_axis: z.string().min(1).optional().nullable(),
+    aggregation: z.string().min(1).optional().nullable(),
     sort: z.string().min(1).optional().nullable(),
     order_by: z.string().min(1).optional().nullable(),
     limit: z.number().int().nonnegative().optional().nullable(),
@@ -62,7 +62,6 @@ export const scatterChartDataSchema = z.object({
   ),
 });
 
-
 /**
  * Schema for bar/line/area chart data (labels and series)
  */
@@ -90,11 +89,15 @@ export type AnalysisResponse = z.infer<typeof analysisResponseSchema>;
  * Inferred TypeScript type for a single analysis suggestion.
  * Represents an individual entry in the 'suggestions' array.
  */
-export type AnalysisSuggestion = z.infer<typeof analysisSuggestionSchema>;
+export type AnalysisSuggestion = z.infer<
+  typeof analysisSuggestionSchema
+>;
 
 /**
  * Inferred TypeScript types for chart preview data.
  */
 export type ScatterChartData = z.infer<typeof scatterChartDataSchema>;
-export type PieBarLineAreaChartData = z.infer<typeof barLineAreaChartDataSchema>;
+export type PieBarLineAreaChartData = z.infer<
+  typeof barLineAreaChartDataSchema
+>;
 export type ChartData = z.infer<typeof chartDataSchema>;
