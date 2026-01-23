@@ -31,10 +31,11 @@ def analyze_dataset(
     request: Request,
     file: UploadFile = File(...),
     include_details: bool = False,
+    clean: bool = False,
     session: Session = Depends(get_session),
 ):
     """Upload a dataset, profile it, and return AI suggestions."""
-    return analyze_upload(file, session, include_details)
+    return analyze_upload(file, session, include_details, clean)
 
 
 @router.get("/{dataset_id}/profile", response_model=DatasetProfile)

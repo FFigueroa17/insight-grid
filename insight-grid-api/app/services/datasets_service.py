@@ -113,6 +113,21 @@ def _build_profile(df: pd.DataFrame) -> dict:
     }
 
 
+def _clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+    """Apply a light, optional cleaning pass without changing schema."""
+    cleaned = df.copy()
+    cleaned.columns = [str(col).strip() for col in cleaned.columns]
+
+    for col in cleaned.columns:
+        if cleaned[col].dtype.name in {"object", "category"}:
+            cleaned[col] = cleaned[col].astype("string").str.strip()
+            cleaned[col] = cleaned[col].replace({"": pd.NA})
+
+    # Drop rows that are completely empty after normalization.
+    cleaned = cleaned.dropna(how="all")
+    return cleaned
+
+
 def _profile_for_response(profile: dict, include_details: bool) -> dict:
     """Return a minimal or full profile based on the response flag."""
     if include_details:
@@ -125,7 +140,10 @@ def _profile_for_response(profile: dict, include_details: bool) -> dict:
 
 
 def analyze_upload(
-    upload_file: UploadFile, session: Session, include_details: bool
+    upload_file: UploadFile,
+    session: Session,
+    include_details: bool,
+    clean: bool,
 ) -> dict:
     """Process an uploaded file and return profile + suggestions."""
     dataset_id = str(uuid4())
@@ -144,6 +162,8 @@ def analyze_upload(
 
     normalized_path = dataset_dir / "data.csv"
     df = _load_dataframe(original_path, settings.max_rows)
+    if clean:
+        df = _clean_dataframe(df)
     # Normalize to CSV for consistent downstream reads.
     df.to_csv(normalized_path, index=False)
 
